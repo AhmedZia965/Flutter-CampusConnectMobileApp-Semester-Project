@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -17,6 +18,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
+  final TextEditingController dobController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController confirmPasswordController =
       TextEditingController();
@@ -28,6 +30,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   void dispose() {
     nameController.dispose();
     emailController.dispose();
+    dobController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
     super.dispose();
@@ -63,92 +66,123 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
- 
-void createAccount() {
-  String name = nameController.text.trim();
-  String email = emailController.text.trim();
-  String password = passwordController.text;
-  String confirmPassword = confirmPasswordController.text;
-
-  if (name.isEmpty ||
-      email.isEmpty ||
-      password.isEmpty ||
-      confirmPassword.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Please fill in all fields.'),
-      ),
+  Future<void> selectDateOfBirth() async {
+    DateTime? selectedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime(2004, 1, 1),
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: primaryColor,
+              onPrimary: Colors.white,
+              onSurface: primaryColor,
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
-    return;
+
+    if (selectedDate != null) {
+      setState(() {
+        dobController.text =
+            '${selectedDate.day.toString().padLeft(2, '0')}/'
+            '${selectedDate.month.toString().padLeft(2, '0')}/'
+            '${selectedDate.year}';
+      });
+    }
   }
 
-  if (name.length < 3 || !RegExp(r'^[a-zA-Z ]+$').hasMatch(name)) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Name must contain at least 3 letters.'),
-      ),
-    );
-    return;
-  }
+  void createAccount() {
+    String name = nameController.text.trim();
+    String email = emailController.text.trim();
+    String dob = dobController.text;
+    String password = passwordController.text;
+    String confirmPassword = confirmPasswordController.text;
 
-  if (!RegExp(
-    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-  ).hasMatch(email)) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Please enter a valid email address.'),
-      ),
-    );
-    return;
-  }
-
-  if (password.length < 8) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Password must be at least 8 characters.'),
-      ),
-    );
-    return;
-  }
-
-  if (!RegExp(r'[A-Z]').hasMatch(password) ||
-      !RegExp(r'[a-z]').hasMatch(password) ||
-      !RegExp(r'[0-9]').hasMatch(password) ||
-      !RegExp(r'[!@#$%^&*(),.?":{}|<>_\-]').hasMatch(password)) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Password must contain uppercase, lowercase, number and special character.',
+    if (name.isEmpty ||
+        email.isEmpty ||
+        dob.isEmpty ||
+        password.isEmpty ||
+        confirmPassword.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fill in all fields.'),
         ),
-      ),
-    );
-    return;
-  }
+      );
+      return;
+    }
 
-  if (password != confirmPassword) {
+    if (name.length < 3 || !RegExp(r'^[a-zA-Z ]+$').hasMatch(name)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Name must contain at least 3 letters.'),
+        ),
+      );
+      return;
+    }
+
+    if (!RegExp(
+      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+    ).hasMatch(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid email address.'),
+        ),
+      );
+      return;
+    }
+
+    if (password.length < 8) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Password must be at least 8 characters.'),
+        ),
+      );
+      return;
+    }
+
+    if (!RegExp(r'[A-Z]').hasMatch(password) ||
+        !RegExp(r'[a-z]').hasMatch(password) ||
+        !RegExp(r'[0-9]').hasMatch(password) ||
+        !RegExp(r'[!@#$%^&*(),.?":{}|<>_\-]').hasMatch(password)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Password must contain uppercase, lowercase, number and special character.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (password != confirmPassword) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Passwords do not match.'),
+        ),
+      );
+      return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Passwords do not match.'),
+        content: Text('Account created successfully!'),
       ),
     );
-    return;
   }
-
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text('Account created successfully!'),
-    ),
-  );
-}
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
+      appBar: AppBar(
         backgroundColor: primaryColor,
-         iconTheme: const IconThemeData(
+        iconTheme: const IconThemeData(
           color: Colors.white,
-         ),
+        ),
         title: const Text(
           'CampusConnect',
           style: TextStyle(
@@ -157,7 +191,9 @@ void createAccount() {
           ),
         ),
       ),
+
       backgroundColor: backgroundColor,
+
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -223,6 +259,23 @@ void createAccount() {
                     decoration: inputDecoration(
                       'University Email',
                       Icons.mail_outline,
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Date of Birth
+                  TextField(
+                    controller: dobController,
+                    readOnly: true,
+                    onTap: selectDateOfBirth,
+                    decoration: inputDecoration(
+                      'Date of Birth',
+                      Icons.calendar_month_outlined,
+                      suffixIcon: const Icon(
+                        Icons.arrow_drop_down,
+                        color: secondaryTextColor,
+                      ),
                     ),
                   ),
 

@@ -12,17 +12,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   static const Color primaryColor = Color(0xFF203F89);
   static const Color backgroundColor = Color(0xFFF8FAFC);
 
-  final TextEditingController ageController = TextEditingController();
-
   final _formKey = GlobalKey<FormState>();
 
   String selectedSemester = '1';
-
-  @override
-  void dispose() {
-    ageController.dispose();
-    super.dispose();
-  }
 
   void saveProfile() {
     if (_formKey.currentState!.validate()) {
@@ -34,6 +26,48 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     }
   }
 
+  InputDecoration inputDecoration(IconData icon, {String? hint}) {
+    return InputDecoration(
+      hintText: hint,
+      prefixIcon: Icon(icon, color: primaryColor),
+      filled: true,
+      fillColor: const Color(0xFFF8FAFC),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 17,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: primaryColor,
+          width: 1.5,
+        ),
+      ),
+    );
+  }
+
+  Widget fieldLabel(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF334155),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -42,13 +76,13 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(
-          color: primaryColor,
-        ),
+        centerTitle: true,
+        iconTheme: const IconThemeData(color: primaryColor),
         title: const Text(
           'My Profile',
           style: TextStyle(
             color: primaryColor,
+            fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -64,193 +98,183 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 20),
-
-                // Default Profile Avatar
-                const Center(
-                  child: CircleAvatar(
-                    radius: 60,
-                    backgroundColor: Color(0xFFE8F0FF),
-                    child: Icon(
-                      Icons.person,
-                      size: 60,
-                      color: primaryColor,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
-                const Text(
-                  'Personal Information',
-                  style: TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                    color: primaryColor,
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Name (Not Editable)
-                const Text(
-                  'Full Name',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-
-                const SizedBox(height: 8),
-
-                TextFormField(
-                  readOnly: true,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.person_outline),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 18),
-
-                // Email (Not Editable)
-                const Text(
-                  'Email Address',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-
-                const SizedBox(height: 8),
-
-                TextFormField(
-                  readOnly: true,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.email_outlined),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 18),
-
-                // Phone Number (Not Editable)
-                const Text(
-                  'Phone Number',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-
-                const SizedBox(height: 8),
-
-                TextFormField(
-                  readOnly: true,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.phone_outlined),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 5),
-
-                // Forgot Password (UI Only)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {
-                      // Functionality will be added later
-                    },
-                    child: const Text(
-                      'Forgot Password?',
-                      style: TextStyle(
-                        color: primaryColor,
-                        fontWeight: FontWeight.w600,
+                // Profile Header
+                Center(
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white,
+                          border: Border.all(
+                            color: const Color(0xFFE2E8F0),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: const CircleAvatar(
+                          radius: 55,
+                          backgroundColor: Color(0xFFE8F0FF),
+                          child: Icon(
+                            Icons.person_rounded,
+                            size: 58,
+                            color: primaryColor,
+                          ),
+                        ),
                       ),
-                    ),
+
+                      const SizedBox(height: 14),
+
+                      const Text(
+                        'Personal Profile',
+                        style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E293B),
+                        ),
+                      ),
+
+                      const SizedBox(height: 5),
+
+                      const Text(
+                        'Manage your personal information',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-
-                const SizedBox(height: 10),
-
-                // Semester Dropdown
-                const Text(
-                  'Semester',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-
-                const SizedBox(height: 8),
-
-                DropdownButtonFormField<String>(
-                  value: selectedSemester,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.school_outlined),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  items: List.generate(
-                    8,
-                    (index) => DropdownMenuItem(
-                      value: '${index + 1}',
-                      child: Text('Semester ${index + 1}'),
-                    ),
-                  ),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() {
-                        selectedSemester = value;
-                      });
-                    }
-                  },
-                ),
-
-                const SizedBox(height: 18),
-
-                // Age
-                const Text(
-                  'Age',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-
-                const SizedBox(height: 8),
-
-                TextFormField(
-                  controller: ageController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    hintText: 'Enter your age',
-                    prefixIcon: const Icon(Icons.cake_outlined),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your age';
-                    }
-
-                    final age = int.tryParse(value);
-
-                    if (age == null || age < 18 || age > 60) {
-                      return 'Enter a valid age (18-60)';
-                    }
-
-                    return null;
-                  },
                 ),
 
                 const SizedBox(height: 30),
+
+                // Personal Information Card
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: const Color(0xFFE2E8F0),
+                    ),
+                  ),
+
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Personal Information',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: primaryColor,
+                        ),
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      fieldLabel('Full Name'),
+
+                      TextFormField(
+                        readOnly: true,
+                        decoration: inputDecoration(
+                          Icons.person_outline,
+                        ),
+                      ),
+
+                      const SizedBox(height: 18),
+
+                      fieldLabel('Email Address'),
+
+                      TextFormField(
+                        readOnly: true,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: inputDecoration(
+                          Icons.email_outlined,
+                        ),
+                      ),
+
+                      const SizedBox(height: 18),
+
+                      fieldLabel('Phone Number'),
+
+                      TextFormField(
+                        readOnly: true,
+                        keyboardType: TextInputType.phone,
+                        decoration: inputDecoration(
+                          Icons.phone_outlined,
+                        ),
+                      ),
+
+                      const SizedBox(height: 5),
+
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () {},
+                          child: const Text(
+                            'Forgot Password?',
+                            style: TextStyle(
+                              color: primaryColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      fieldLabel('Semester'),
+
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedSemester,
+                        decoration: inputDecoration(
+                          Icons.school_outlined,
+                        ),
+                        items: List.generate(
+                          8,
+                          (index) => DropdownMenuItem(
+                            value: '${index + 1}',
+                            child: Text('Semester ${index + 1}'),
+                          ),
+                        ),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() {
+                              selectedSemester = value;
+                            });
+                          }
+                        },
+                      ),
+
+                      const SizedBox(height: 18),
+
+                      fieldLabel('Date of Birth'),
+
+                      TextFormField(
+                        readOnly: true,
+                        decoration: inputDecoration(
+                          Icons.calendar_month_outlined,
+                          hint: 'Date of Birth',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 25),
 
                 // Save Button
                 SizedBox(
                   width: double.infinity,
-                  height: 50,
+                  height: 54,
                   child: FilledButton(
                     onPressed: saveProfile,
                     style: FilledButton.styleFrom(
                       backgroundColor: primaryColor,
                       foregroundColor: Colors.white,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -264,6 +288,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                     ),
                   ),
                 ),
+
+                const SizedBox(height: 15),
               ],
             ),
           ),

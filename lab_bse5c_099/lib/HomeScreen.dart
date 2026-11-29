@@ -25,42 +25,42 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<Map<String, String>> cartItems = [];
 
   final List<Map<String, String>> products = [
-    {'name': 'Chicken Burger', 'price': 'Rs. 350', 'icon': '🍔', 'category': 'Food'},
-    {'name': 'Tea', 'price': 'Rs. 50', 'icon': '☕', 'category': 'Drinks'},
-    {'name': 'Fries', 'price': 'Rs. 180', 'icon': '🍟', 'category': 'Food'},
-    {'name': 'Notebook', 'price': 'Rs. 120', 'icon': '📒', 'category': 'Stationery'},
-    {'name': '7up', 'price': 'Rs. 100', 'icon': '🥤', 'category': 'Drinks'},
-    {'name': 'Pepsi', 'price': 'Rs. 100', 'icon': '🥤', 'category': 'Drinks'},
-    {'name': 'Coca Cola', 'price': 'Rs. 100', 'icon': '🥤', 'category': 'Drinks'},
-    {'name': 'Mountain Dew', 'price': 'Rs. 100', 'icon': '🥤', 'category': 'Drinks'},
-    {'name': 'Milo', 'price': 'Rs. 100', 'icon': '🥤', 'category': 'Drinks'},
-    {'name': 'Sandwich', 'price': 'Rs. 220', 'icon': '🥪', 'category': 'Food'},
-    {'name': 'Pen Set', 'price': 'Rs. 60', 'icon': '🖊️', 'category': 'Stationery'},
-    {'name': 'Coffee', 'price': 'Rs. 150', 'icon': '☕', 'category': 'Drinks'},
-    {'name': 'Backpack', 'price': 'Rs. 1200', 'icon': '🎒', 'category': 'Other'},
-    {'name': 'Hair Brush', 'price': 'Rs. 400', 'icon': '💇', 'category': 'Other'},
-    {'name': 'Pizza Slice', 'price': 'Rs. 200', 'icon': '🍕', 'category': 'Food'},
-    {'name': 'Chocolate Cake Slice', 'price': 'Rs. 150', 'icon': '🧁', 'category': 'Food'},
-    {'name': 'Water Bottle', 'price': 'Rs. 300', 'icon': '🚰', 'category': 'Other'},
-    {'name': 'Sanitizer', 'price': 'Rs. 200', 'icon': '🧴', 'category': 'Other'},
-    {'name': 'Highlighter Set', 'price': 'Rs. 150', 'icon': '🖍️', 'category': 'Stationery'},
-    {'name': 'Stapler', 'price': 'Rs. 200', 'icon': '📎', 'category': 'Stationery'},
-    {'name': 'Black Ball Pen', 'price': 'Rs. 25', 'icon': '🖊️', 'category': 'Stationery'},
-    {'name': 'Blue Ball Pen', 'price': 'Rs. 25', 'icon': '🖊️', 'category': 'Stationery'},
-    {'name': 'Title Page', 'price': 'Rs. 15', 'icon': '📄', 'category': 'Stationery'},
-    {'name': '50 A4 Sheets', 'price': 'Rs. 200', 'icon': '📄', 'category': 'Stationery'},
-    {'name': 'Lays', 'price': 'Rs. 80', 'icon': '🥔', 'category': 'Food'},
-    {'name': 'Card Holder', 'price': 'Rs. 200', 'icon': '💳', 'category': 'Other'},
-    {'name': 'Chicken Roll', 'price': 'Rs. 180', 'icon': '🌯', 'category': 'Food'},
-    {'name': 'Zinger Burger', 'price': 'Rs. 400', 'icon': '🍔', 'category': 'Food'},
-    {'name': 'Samosa', 'price': 'Rs. 40', 'icon': '🥟', 'category': 'Food'},
-    {'name': 'Shawarma', 'price': 'Rs. 250', 'icon': '🌮', 'category': 'Food'},
-    {'name': 'Chocolate Bar', 'price': 'Rs. 100', 'icon': '🍫', 'category': 'Food'},
-    {'name': 'Fresh Juice', 'price': 'Rs. 150', 'icon': '🧃', 'category': 'Drinks'},
-    {'name': 'Water', 'price': 'Rs. 50', 'icon': '💧', 'category': 'Drinks'},
-    {'name': 'Eraser', 'price': 'Rs. 20', 'icon': '🧽', 'category': 'Stationery'},
-    {'name': 'Geometry Box', 'price': 'Rs. 250', 'icon': '📐', 'category': 'Stationery'},
-    {'name': 'Umbrella', 'price': 'Rs. 500', 'icon': '☂️', 'category': 'Other'},
+    {'name': 'Chicken Burger', 'price': 'Rs. 350', 'image': 'assets/images/products/chicken_burger.png', 'category': 'Food'},
+    {'name': 'Tea', 'price': 'Rs. 50', 'image': 'assets/images/products/tea.png', 'category': 'Drinks'},
+    {'name': 'Fries', 'price': 'Rs. 180', 'image': 'assets/images/products/fries.png', 'category': 'Food'},
+    {'name': 'Notebook', 'price': 'Rs. 120', 'image': 'assets/images/products/notebook.png', 'category': 'Stationery'},
+    {'name': '7up', 'price': 'Rs. 100', 'image': 'assets/images/products/7up.png', 'category': 'Drinks'},
+    {'name': 'Pepsi', 'price': 'Rs. 100', 'image': 'assets/images/products/pepsi.png', 'category': 'Drinks'},
+    {'name': 'Coca Cola', 'price': 'Rs. 100', 'image': 'assets/images/products/coca_cola.png', 'category': 'Drinks'},
+    {'name': 'Mountain Dew', 'price': 'Rs. 100', 'image': 'assets/images/products/mountain_dew.png', 'category': 'Drinks'},
+    {'name': 'Milo', 'price': 'Rs. 100', 'image': 'assets/images/products/milo.png', 'category': 'Drinks'},
+    {'name': 'Sandwich', 'price': 'Rs. 220', 'image': 'assets/images/products/sandwich.png', 'category': 'Food'},
+    {'name': 'Pen Set', 'price': 'Rs. 60', 'image': 'assets/images/products/pen_set.png', 'category': 'Stationery'},
+    {'name': 'Coffee', 'price': 'Rs. 150', 'image': 'assets/images/products/coffee.png', 'category': 'Drinks'},
+    {'name': 'Backpack', 'price': 'Rs. 1200', 'image': 'assets/images/products/backpack.png', 'category': 'Other'},
+    {'name': 'Hair Brush', 'price': 'Rs. 400', 'image': 'assets/images/products/hair_brush.png', 'category': 'Other'},
+    {'name': 'Pizza Slice', 'price': 'Rs. 200', 'image': 'assets/images/products/pizza_slice.png', 'category': 'Food'},
+    {'name': 'Chocolate Cake Slice', 'price': 'Rs. 150', 'image': 'assets/images/products/chocolate_cake_slice.png', 'category': 'Food'},
+    {'name': 'Water Bottle', 'price': 'Rs. 300', 'image': 'assets/images/products/water_bottle.png', 'category': 'Other'},
+    {'name': 'Sanitizer', 'price': 'Rs. 200', 'image': 'assets/images/products/sanitizer.png', 'category': 'Other'},
+    {'name': 'Highlighter Set', 'price': 'Rs. 150', 'image': 'assets/images/products/highlighter_set.png', 'category': 'Stationery'},
+    {'name': 'Stapler', 'price': 'Rs. 200', 'image': 'assets/images/products/stapler.png', 'category': 'Stationery'},
+    {'name': 'Black Ball Pen', 'price': 'Rs. 25', 'image': 'assets/images/products/black_ball_pen.png', 'category': 'Stationery'},
+    {'name': 'Blue Ball Pen', 'price': 'Rs. 25', 'image': 'assets/images/products/blue_ball_pen.png', 'category': 'Stationery'},
+    {'name': 'Title Page', 'price': 'Rs. 15', 'image': 'assets/images/products/title_page.png', 'category': 'Stationery'},
+    {'name': '50 A4 Sheets', 'price': 'Rs. 200', 'image': 'assets/images/products/a4_sheets.png', 'category': 'Stationery'},
+    {'name': 'Lays', 'price': 'Rs. 80', 'image': 'assets/images/products/lays.png', 'category': 'Food'},
+    {'name': 'Card Holder', 'price': 'Rs. 200', 'image': 'assets/images/products/card_holder.png', 'category': 'Other'},
+    {'name': 'Chicken Roll', 'price': 'Rs. 180', 'image': 'assets/images/products/chicken_roll.png', 'category': 'Food'},
+    {'name': 'Zinger Burger', 'price': 'Rs. 400', 'image': 'assets/images/products/zinger_burger.png', 'category': 'Food'},
+    {'name': 'Samosa', 'price': 'Rs. 40', 'image': 'assets/images/products/samosa.png', 'category': 'Food'},
+    {'name': 'Shawarma', 'price': 'Rs. 250', 'image': 'assets/images/products/shawarma.png', 'category': 'Food'},
+    {'name': 'Chocolate Bar', 'price': 'Rs. 100', 'image': 'assets/images/products/chocolate_bar.png', 'category': 'Food'},
+    {'name': 'Fresh Juice', 'price': 'Rs. 150', 'image': 'assets/images/products/fresh_juice.png', 'category': 'Drinks'},
+    {'name': 'Water', 'price': 'Rs. 50', 'image': 'assets/images/products/water.png', 'category': 'Drinks'},
+    {'name': 'Eraser', 'price': 'Rs. 20', 'image': 'assets/images/products/eraser.png', 'category': 'Stationery'},
+    {'name': 'Geometry Box', 'price': 'Rs. 250', 'image': 'assets/images/products/geometry_box.png', 'category': 'Stationery'},
+    {'name': 'Umbrella', 'price': 'Rs. 500', 'image': 'assets/images/products/umbrella.png', 'category': 'Other'},
   ];
 
   final List<Map<String, dynamic>> categories = [
@@ -238,87 +238,86 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-
-PopupMenuButton<String>(
-  tooltip: 'More options',
-  icon: const Icon(
-    Icons.menu,
-    color: Color(0xFF203F89),
-    size: 27,
-  ),
-  onSelected: (value) {
-    if (value == 'home') {
-      setState(() {
-        selectedCategory = 'All';
-        searchQuery = '';
-        searchController.clear();
-      });
-    } else if (value == 'profile') {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const MyProfileScreen(),
-        ),
-      );
-    } else if (value == 'orders') {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const MyOrdersScreen(),
-        ),
-      );
-    } else if (value == 'help') {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const HelpSupportScreen(),
-        ),
-      );
-    }
-  },
-  itemBuilder: (context) => const [
-    PopupMenuItem(
-      value: 'home',
-      child: Row(
-        children: [
-          Icon(Icons.home_outlined),
-          SizedBox(width: 10),
-          Text('Home'),
-        ],
-      ),
-    ),
-    PopupMenuItem(
-      value: 'profile',
-      child: Row(
-        children: [
-          Icon(Icons.person_outline),
-          SizedBox(width: 10),
-          Text('My Profile'),
-        ],
-      ),
-    ),
-    PopupMenuItem(
-      value: 'orders',
-      child: Row(
-        children: [
-          Icon(Icons.receipt_long_outlined),
-          SizedBox(width: 10),
-          Text('My Orders'),
-        ],
-      ),
-    ),
-    PopupMenuItem(
-      value: 'help',
-      child: Row(
-        children: [
-          Icon(Icons.help_outline),
-          SizedBox(width: 10),
-          Text('Help & Support'),
-        ],
-      ),
-    ),
-  ],
-),
+          PopupMenuButton<String>(
+            tooltip: 'More options',
+            icon: const Icon(
+              Icons.menu,
+              color: Color(0xFF203F89),
+              size: 27,
+            ),
+            onSelected: (value) {
+              if (value == 'home') {
+                setState(() {
+                  selectedCategory = 'All';
+                  searchQuery = '';
+                  searchController.clear();
+                });
+              } else if (value == 'profile') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MyProfileScreen(),
+                  ),
+                );
+              } else if (value == 'orders') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MyOrdersScreen(),
+                  ),
+                );
+              } else if (value == 'help') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const HelpSupportScreen(),
+                  ),
+                );
+              }
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'home',
+                child: Row(
+                  children: [
+                    Icon(Icons.home_outlined),
+                    SizedBox(width: 10),
+                    Text('Home'),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'profile',
+                child: Row(
+                  children: [
+                    Icon(Icons.person_outline),
+                    SizedBox(width: 10),
+                    Text('My Profile'),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'orders',
+                child: Row(
+                  children: [
+                    Icon(Icons.receipt_long_outlined),
+                    SizedBox(width: 10),
+                    Text('My Orders'),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'help',
+                child: Row(
+                  children: [
+                    Icon(Icons.help_outline),
+                    SizedBox(width: 10),
+                    Text('Help & Support'),
+                  ],
+                ),
+              ),
+            ],
+          ),
 
           const SizedBox(width: 4),
         ],
@@ -567,7 +566,7 @@ PopupMenuButton<String>(
                       return productCard(
                         name: product['name']!,
                         price: product['price']!,
-                        emoji: product['icon']!,
+                        imagePath: product['image']!,
                         category: product['category']!,
                         onAdd: () => addToCart(product),
                       );
@@ -587,7 +586,7 @@ PopupMenuButton<String>(
   Widget productCard({
     required String name,
     required String price,
-    required String emoji,
+    required String imagePath,
     required String category,
     required VoidCallback onAdd,
   }) {
@@ -613,9 +612,14 @@ PopupMenuButton<String>(
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Center(
-                  child: Text(
-                    emoji,
-                    style: const TextStyle(fontSize: 43),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Image.asset(
+                      imagePath,
+                      fit: BoxFit.contain,
+                      width: double.infinity,
+                      height: double.infinity,
+                    ),
                   ),
                 ),
               ),
