@@ -2,7 +2,12 @@
 import 'package:flutter/material.dart';
 
 class MyProfileScreen extends StatefulWidget {
-  const MyProfileScreen({super.key});
+  final Map<String, dynamic> userData;
+
+  const MyProfileScreen({
+    super.key,
+    required this.userData,
+  });
 
   @override
   State<MyProfileScreen> createState() => _MyProfileScreenState();
@@ -16,13 +21,17 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
   String selectedSemester = '1';
 
+  @override
+  void initState() {
+    super.initState();
+
+    selectedSemester =
+        widget.userData['semester']?.toString() ?? '1';
+  }
+
   void saveProfile() {
     if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Profile saved successfully!'),
-        ),
-      );
+      // All fields are valid.
     }
   }
 
@@ -98,7 +107,6 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Profile Header
                 Center(
                   child: Column(
                     children: [
@@ -149,7 +157,6 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
                 const SizedBox(height: 30),
 
-                // Personal Information Card
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
@@ -177,6 +184,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       fieldLabel('Full Name'),
 
                       TextFormField(
+                        initialValue: widget.userData['name'] ?? '',
                         readOnly: true,
                         decoration: inputDecoration(
                           Icons.person_outline,
@@ -188,6 +196,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       fieldLabel('Email Address'),
 
                       TextFormField(
+                        initialValue: widget.userData['email'] ?? '',
                         readOnly: true,
                         keyboardType: TextInputType.emailAddress,
                         decoration: inputDecoration(
@@ -200,6 +209,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       fieldLabel('Phone Number'),
 
                       TextFormField(
+                        initialValue: widget.userData['phone'] ?? '',
                         readOnly: true,
                         keyboardType: TextInputType.phone,
                         decoration: inputDecoration(
@@ -239,13 +249,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                             child: Text('Semester ${index + 1}'),
                           ),
                         ),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              selectedSemester = value;
-                            });
-                          }
-                        },
+                        onChanged: null,
                       ),
 
                       const SizedBox(height: 18),
@@ -253,6 +257,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       fieldLabel('Date of Birth'),
 
                       TextFormField(
+                        initialValue: widget.userData['dob'] ?? '',
                         readOnly: true,
                         decoration: inputDecoration(
                           Icons.calendar_month_outlined,
@@ -265,13 +270,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
                 const SizedBox(height: 25),
 
-                // Save Button
                 SizedBox(
                   width: double.infinity,
                   height: 54,
-                  child: FilledButton(
+                  child: ElevatedButton(
                     onPressed: saveProfile,
-                    style: FilledButton.styleFrom(
+                    style: ElevatedButton.styleFrom(
                       backgroundColor: primaryColor,
                       foregroundColor: Colors.white,
                       elevation: 0,

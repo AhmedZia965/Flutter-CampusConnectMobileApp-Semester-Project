@@ -1,11 +1,13 @@
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'login.dart';
 import 'signup.dart';
 import 'Cart.dart';
 import 'MyOrders.dart';
 import 'HelpSupport.dart';
 import 'MyProfile.dart';
+import 'dataservices.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -95,22 +97,11 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
   // Add a separate copy of the selected product.
   void addToCart(Map<String, String> product) {
     setState(() {
       cartItems.add(Map<String, String>.from(product));
     });
-
-    showMessage('${product['name']} added to cart');
   }
 
   // Open the cart and refresh the cart count when returning.
@@ -145,6 +136,36 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context) => const SignUpScreen(),
       ),
     );
+  }
+
+  // Retrieve the logged-in user's profile from Firestore.
+  Future<void> openProfile() async {
+    User? user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      openLogin();
+      return;
+    }
+
+    DataServices dataServices = DataServices();
+
+    Map<String, dynamic>? userData =
+        await dataServices.getUser(user.uid);
+
+    if (!mounted) return;
+
+    if (userData != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => MyProfileScreen(
+            userData: userData,
+          ),
+        ),
+      );
+    } else {
+      debugPrint('User profile not found in Firestore.');
+    }
   }
 
   @override
@@ -224,8 +245,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
-            child: FilledButton(
-              style: FilledButton.styleFrom(
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF203F89),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -253,12 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   searchController.clear();
                 });
               } else if (value == 'profile') {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const MyProfileScreen(),
-                  ),
-                );
+                openProfile();
               } else if (value == 'orders') {
                 Navigator.push(
                   context,

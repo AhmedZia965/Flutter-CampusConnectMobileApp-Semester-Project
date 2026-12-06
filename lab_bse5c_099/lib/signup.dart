@@ -1,5 +1,8 @@
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'dataservices.dart';
+import 'HomeScreen.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -16,36 +19,40 @@ class _SignUpScreenState extends State<SignUpScreen> {
   static const Color secondaryTextColor = Color(0xFF64748B);
   static const Color borderColor = Color(0xFFE2E8F0);
 
+  final _formKey = GlobalKey<FormState>();
+
+  final DataServices dataServices = DataServices();
+
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
   final TextEditingController dobController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController confirmPasswordController =
       TextEditingController();
 
-  bool hidePassword = true;
-  bool hideConfirmPassword = true;
+  String selectedSemester = '1';
+
+  bool isLoading = false;
+  String message = '';
+  bool isSuccess = false;
 
   @override
   void dispose() {
     nameController.dispose();
     emailController.dispose();
+    phoneController.dispose();
     dobController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
     super.dispose();
   }
 
-  InputDecoration inputDecoration(
-    String hint,
-    IconData icon, {
-    Widget? suffixIcon,
-  }) {
+  InputDecoration inputDecoration(String hint, IconData icon) {
     return InputDecoration(
       hintText: hint,
       hintStyle: const TextStyle(color: secondaryTextColor),
       prefixIcon: Icon(icon, color: primaryColor),
-      suffixIcon: suffixIcon,
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(
@@ -66,113 +73,80 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
-  Future<void> selectDateOfBirth() async {
-    DateTime? selectedDate = await showDatePicker(
-      context: context,
-      initialDate: DateTime(2004, 1, 1),
-      firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: primaryColor,
-              onPrimary: Colors.white,
-              onSurface: primaryColor,
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
+  Future<void> createAccount() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
 
-    if (selectedDate != null) {
+    setState(() {
+      isLoading = true;
+      message = '';
+    });
+
+    try {
+      // Create account in Firebase Authentication.
+      UserCredential userCredential =
+          await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text,
+      );
+
+      // Get the user's unique ID.
+      String userId = userCredential.user!.uid;
+
+      // Save profile information in Firestore.
+      await dataServices.createUser(
+        uid: userId,
+        name: nameController.text.trim(),
+        email: emailController.text.trim(),
+        phone: phoneController.text.trim(),
+        dob: dobController.text.trim(),
+        semester: selectedSemester,
+      );
+
+      if (!mounted) return;
+
+      // Firebase automatically signs the user in after account creation.
+      // Navigate to HomeScreen and remove previous screens.
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const HomeScreen(),
+        ),
+        (route) => false,
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
       setState(() {
-        dobController.text =
-            '${selectedDate.day.toString().padLeft(2, '0')}/'
-            '${selectedDate.month.toString().padLeft(2, '0')}/'
-            '${selectedDate.year}';
+        isSuccess = false;
+
+        if (e.code == 'email-already-in-use') {
+          message = 'This email is already registered.';
+        } else if (e.code == 'weak-password') {
+          message = 'Please choose a stronger password.';
+        } else if (e.code == 'invalid-email') {
+          message = 'Please enter a valid email.';
+        } else {
+          message = 'Account creation failed. Please try again.';
+        }
       });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        isSuccess = false;
+        message = 'Something went wrong. Please try again.';
+      });
+
+      debugPrint(e.toString());
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
-  }
-
-  void createAccount() {
-    String name = nameController.text.trim();
-    String email = emailController.text.trim();
-    String dob = dobController.text;
-    String password = passwordController.text;
-    String confirmPassword = confirmPasswordController.text;
-
-    if (name.isEmpty ||
-        email.isEmpty ||
-        dob.isEmpty ||
-        password.isEmpty ||
-        confirmPassword.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill in all fields.'),
-        ),
-      );
-      return;
-    }
-
-    if (name.length < 3 || !RegExp(r'^[a-zA-Z ]+$').hasMatch(name)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Name must contain at least 3 letters.'),
-        ),
-      );
-      return;
-    }
-
-    if (!RegExp(
-      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-    ).hasMatch(email)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter a valid email address.'),
-        ),
-      );
-      return;
-    }
-
-    if (password.length < 8) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Password must be at least 8 characters.'),
-        ),
-      );
-      return;
-    }
-
-    if (!RegExp(r'[A-Z]').hasMatch(password) ||
-        !RegExp(r'[a-z]').hasMatch(password) ||
-        !RegExp(r'[0-9]').hasMatch(password) ||
-        !RegExp(r'[!@#$%^&*(),.?":{}|<>_\-]').hasMatch(password)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Password must contain uppercase, lowercase, number and special character.',
-          ),
-        ),
-      );
-      return;
-    }
-
-    if (password != confirmPassword) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Passwords do not match.'),
-        ),
-      );
-      return;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Account created successfully!'),
-      ),
-    );
   }
 
   @override
@@ -191,9 +165,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
         ),
       ),
-
       backgroundColor: backgroundColor,
-
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -201,187 +173,274 @@ class _SignUpScreenState extends State<SignUpScreen> {
             child: Container(
               width: 400,
               padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    height: 85,
-                    width: 85,
-                    decoration: const BoxDecoration(
-                      color: lavenderColor,
-                      shape: BoxShape.circle,
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      height: 85,
+                      width: 85,
+                      decoration: const BoxDecoration(
+                        color: lavenderColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.person_add_alt_1,
+                        size: 45,
+                        color: primaryColor,
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.person_add_alt_1,
-                      size: 45,
-                      color: primaryColor,
+
+                    const SizedBox(height: 20),
+
+                    const Text(
+                      'Create Account',
+                      style: TextStyle(
+                        fontSize: 29,
+                        fontWeight: FontWeight.bold,
+                        color: primaryColor,
+                      ),
                     ),
-                  ),
 
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 8),
 
-                  const Text(
-                    'Create Account',
-                    style: TextStyle(
-                      fontSize: 29,
-                      fontWeight: FontWeight.bold,
-                      color: primaryColor,
-                    ),
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  const Text(
-                    'Join the CampusConnect community',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: secondaryTextColor,
-                    ),
-                  ),
-
-                  const SizedBox(height: 30),
-
-                  TextField(
-                    controller: nameController,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: inputDecoration(
-                      'Full Name',
-                      Icons.person_outline,
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  TextField(
-                    controller: emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: inputDecoration(
-                      'University Email',
-                      Icons.mail_outline,
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Date of Birth
-                  TextField(
-                    controller: dobController,
-                    readOnly: true,
-                    onTap: selectDateOfBirth,
-                    decoration: inputDecoration(
-                      'Date of Birth',
-                      Icons.calendar_month_outlined,
-                      suffixIcon: const Icon(
-                        Icons.arrow_drop_down,
+                    const Text(
+                      'Join the CampusConnect community',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 15,
                         color: secondaryTextColor,
                       ),
                     ),
-                  ),
 
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 30),
 
-                  TextField(
-                    controller: passwordController,
-                    obscureText: hidePassword,
-                    decoration: inputDecoration(
-                      'Password',
-                      Icons.lock_outline,
-                      suffixIcon: IconButton(
-                        onPressed: () {
-                          setState(() {
-                            hidePassword = !hidePassword;
-                          });
-                        },
-                        icon: Icon(
-                          hidePassword
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          color: secondaryTextColor,
-                        ),
+                    TextFormField(
+                      controller: nameController,
+                      decoration: inputDecoration(
+                        'Full Name',
+                        Icons.person_outline,
                       ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Please enter your name.';
+                        }
+
+                        if (value.trim().length < 3 ||
+                            !RegExp(r'^[a-zA-Z ]+$')
+                                .hasMatch(value.trim())) {
+                          return 'Enter a valid name (at least 3 letters).';
+                        }
+
+                        return null;
+                      },
                     ),
-                  ),
 
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
-                  TextField(
-                    controller: confirmPasswordController,
-                    obscureText: hideConfirmPassword,
-                    decoration: inputDecoration(
-                      'Confirm Password',
-                      Icons.lock_reset_outlined,
-                      suffixIcon: IconButton(
-                        onPressed: () {
-                          setState(() {
-                            hideConfirmPassword =
-                                !hideConfirmPassword;
-                          });
-                        },
-                        icon: Icon(
-                          hideConfirmPassword
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          color: secondaryTextColor,
-                        ),
+                    TextFormField(
+                      controller: emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: inputDecoration(
+                        'University Email',
+                        Icons.mail_outline,
                       ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Please enter your email.';
+                        }
+
+                        if (!RegExp(
+                          r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+                        ).hasMatch(value.trim())) {
+                          return 'Please enter a valid email.';
+                        }
+
+                        return null;
+                      },
                     ),
-                  ),
 
-                  const SizedBox(height: 24),
+                    const SizedBox(height: 16),
 
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: createAccount,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryColor,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(9),
+                    TextFormField(
+                      controller: phoneController,
+                      keyboardType: TextInputType.phone,
+                      decoration: inputDecoration(
+                        'Phone Number',
+                        Icons.phone_outlined,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Please enter your phone number.';
+                        }
+
+                        String digits = value.replaceAll(
+                          RegExp(r'\D'),
+                          '',
+                        );
+
+                        if (digits.length < 10 || digits.length > 15) {
+                          return 'Enter a valid phone number.';
+                        }
+
+                        return null;
+                      },
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    TextFormField(
+                      controller: dobController,
+                      decoration: inputDecoration(
+                        'Date of Birth (DD/MM/YYYY)',
+                        Icons.calendar_month_outlined,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Please enter your date of birth.';
+                        }
+
+                        return null;
+                      },
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Semester Dropdown
+                    DropdownButtonFormField<String>(
+                      value: selectedSemester,
+                      decoration: inputDecoration(
+                        'Select Semester',
+                        Icons.school_outlined,
+                      ),
+                      items: List.generate(
+                        8,
+                        (index) => DropdownMenuItem<String>(
+                          value: '${index + 1}',
+                          child: Text('Semester ${index + 1}'),
                         ),
                       ),
-                      child: const Text(
-                        'Create Account',
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() {
+                            selectedSemester = value;
+                          });
+                        }
+                      },
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    TextFormField(
+                      controller: passwordController,
+                      obscureText: true,
+                      decoration: inputDecoration(
+                        'Password',
+                        Icons.lock_outline,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your password.';
+                        }
+
+                        return null;
+                      },
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    TextFormField(
+                      controller: confirmPasswordController,
+                      obscureText: true,
+                      decoration: inputDecoration(
+                        'Confirm Password',
+                        Icons.lock_reset_outlined,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please confirm your password.';
+                        }
+
+                        if (value != passwordController.text) {
+                          return 'Passwords do not match.';
+                        }
+
+                        return null;
+                      },
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    if (message.isNotEmpty) ...[
+                      Text(
+                        message,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                          color: isSuccess ? Colors.green : Colors.red,
+                          fontSize: 13,
                         ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: isLoading ? null : createAccount,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primaryColor,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                        ),
+                        child: isLoading
+                            ? const CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                            : const Text(
+                                'Create Account',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                       ),
                     ),
-                  ),
 
-                  const SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Flexible(
-                        child: Text(
-                          'Already have an account?',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: secondaryTextColor,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Flexible(
+                          child: Text(
+                            'Already have an account?',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: secondaryTextColor,
+                            ),
                           ),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        child: const Text(
-                          'Log In',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: accentColor,
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                          child: const Text(
+                            'Log In',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: accentColor,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

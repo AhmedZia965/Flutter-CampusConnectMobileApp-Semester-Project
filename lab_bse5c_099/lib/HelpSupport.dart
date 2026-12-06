@@ -138,13 +138,7 @@ class HelpSupportScreen extends StatelessWidget {
                   ),
                 ),
                 subtitle: const Text('support@campusconnect.com'),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Email support coming soon.'),
-                    ),
-                  );
-                },
+                onTap: () {},
               ),
             ),
 
@@ -164,13 +158,7 @@ class HelpSupportScreen extends StatelessWidget {
                   ),
                 ),
                 subtitle: const Text('Contact campus support'),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Phone support coming soon.'),
-                    ),
-                  );
-                },
+                onTap: () {},
               ),
             ),
 
@@ -224,15 +212,7 @@ class HelpSupportScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Problem reporting coming soon.',
-                            ),
-                          ),
-                        );
-                      },
+                      onPressed: () {},
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryColor,
                         foregroundColor: Colors.white,

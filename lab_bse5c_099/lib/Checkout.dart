@@ -20,7 +20,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final TextEditingController roomController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
-  // Calculate item price
   int getPrice(String price) {
     return int.tryParse(
           price.replaceAll(RegExp(r'[^0-9]'), ''),
@@ -28,7 +27,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         0;
   }
 
-  // Group identical products
   Map<String, List<Map<String, String>>> get groupedItems {
     Map<String, List<Map<String, String>>> grouped = {};
 
@@ -45,7 +43,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return grouped;
   }
 
-  // Calculate total price
   int get totalPrice {
     int total = 0;
 
@@ -64,20 +61,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   void placeOrder() {
     if (widget.cartItems.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Your cart is empty!'),
-        ),
-      );
       return;
     }
 
     if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Order placed successfully!'),
-        ),
-      );
+      // All fields are valid.
     }
   }
 
@@ -111,7 +99,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Current Cart Items
                 const Text(
                   'Current Cart Items',
                   style: TextStyle(
@@ -200,7 +187,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
                 const SizedBox(height: 20),
 
-                // Order Summary
                 const Text(
                   'Order Summary',
                   style: TextStyle(
@@ -245,7 +231,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
                 const SizedBox(height: 25),
 
-                // Room Number
                 const Text(
                   'Delivery Information',
                   style: TextStyle(
@@ -288,15 +273,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
                 const SizedBox(height: 30),
 
-                // Place Order Button
                 SizedBox(
                   width: double.infinity,
                   height: 52,
 
-                  child: FilledButton(
+                  child: ElevatedButton(
                     onPressed: placeOrder,
 
-                    style: FilledButton.styleFrom(
+                    style: ElevatedButton.styleFrom(
                       backgroundColor: primaryColor,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(

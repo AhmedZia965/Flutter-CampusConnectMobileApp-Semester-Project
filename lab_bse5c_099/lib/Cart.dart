@@ -15,67 +15,53 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
-  // Convert a price such as "Rs. 1,200" into 1200.
   int getPrice(String? price) {
-    if (price == null) {
-      return 0;
-    }
+    if (price == null) return 0;
 
-    final cleanedPrice = price.replaceAll(
-      RegExp(r'[^0-9]'),
-      '',
-    );
+    String numericPrice = price.replaceAll(RegExp(r'[^0-9]'), '');
 
-    return int.tryParse(cleanedPrice) ?? 0;
+    return int.tryParse(numericPrice) ?? 0;
   }
 
-  // Show each product once, even if it was added multiple times.
   List<Map<String, String>> get uniqueItems {
-    final Map<String, Map<String, String>> items = {};
+    Map<String, Map<String, String>> items = {};
 
-    for (final item in widget.cartItems) {
-      final name = item['name'] ?? '';
-
-      if (name.isNotEmpty) {
-        items[name] = item;
-      }
+    for (var item in widget.cartItems) {
+      String name = item['name'] ?? '';
+      items[name] = item;
     }
 
     return items.values.toList();
   }
 
-  // Count how many times a product exists in the actual cart list.
   int getQuantity(String name) {
-    return widget.cartItems.where(
-      (item) => item['name'] == name,
-    ).length;
+    return widget.cartItems
+        .where((item) => item['name'] == name)
+        .length;
   }
 
-  // Calculate the total from the actual cart items.
   int get totalPrice {
     int total = 0;
 
-    for (final item in widget.cartItems) {
+    for (var item in widget.cartItems) {
       total += getPrice(item['price']);
     }
 
     return total;
   }
 
-  // Remove one copy of a product.
-  void decreaseQuantity(Map<String, String> product) {
-    final index = widget.cartItems.indexWhere(
-      (item) => item['name'] == product['name'],
-    );
+  void decreaseQuantity(String name) {
+    setState(() {
+      int index = widget.cartItems.indexWhere(
+        (item) => item['name'] == name,
+      );
 
-    if (index != -1) {
-      setState(() {
+      if (index != -1) {
         widget.cartItems.removeAt(index);
-      });
-    }
+      }
+    });
   }
 
-  // Remove every copy of a product.
   void removeProduct(String name) {
     setState(() {
       widget.cartItems.removeWhere(
@@ -84,49 +70,38 @@ class _CartScreenState extends State<CartScreen> {
     });
   }
 
-  // Add another copy of the product.
   void increaseQuantity(Map<String, String> product) {
     setState(() {
-      widget.cartItems.add(
-        Map<String, String>.from(product),
-      );
+      widget.cartItems.add(Map<String, String>.from(product));
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-
       appBar: AppBar(
-        title: const Text(
-          'Shopping Cart',
-          style: TextStyle(
-            color: Color(0xFF203F89),
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF203F89),
-        elevation: 0,
+        title: const Text('My Cart'),
+        backgroundColor: const Color(0xFF203F89),
+        foregroundColor: Colors.white,
+        centerTitle: true,
       ),
 
       body: widget.cartItems.isEmpty
           ? const Center(
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
-                    Icons.remove_shopping_cart_outlined,
-                    size: 65,
-                    color: Colors.blueGrey,
+                    Icons.shopping_cart_outlined,
+                    size: 80,
+                    color: Colors.grey,
                   ),
-                  SizedBox(height: 12),
+                  SizedBox(height: 15),
                   Text(
                     'Your cart is empty',
                     style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.blueGrey,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ],
@@ -136,39 +111,47 @@ class _CartScreenState extends State<CartScreen> {
               children: [
                 Expanded(
                   child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
                     itemCount: uniqueItems.length,
                     itemBuilder: (context, index) {
-                      final product = uniqueItems[index];
-                      final name = product['name'] ?? 'Product';
-                      final quantity = getQuantity(name);
-                      final price = getPrice(product['price']);
+                      Map<String, String> product =
+                          uniqueItems[index];
+
+                      String name = product['name'] ?? '';
+                      String price = product['price'] ?? '';
+                      String image = product['image'] ?? '';
+
+                      int quantity = getQuantity(name);
 
                       return Card(
-                        color: Colors.white,
-                        elevation: 2,
-                        margin: const EdgeInsets.only(bottom: 12),
-
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         child: Padding(
                           padding: const EdgeInsets.all(12),
-
                           child: Row(
                             children: [
                               Container(
-                                width: 55,
-                                height: 55,
+                                width: 75,
+                                height: 75,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFE8F0FF),
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius:
+                                      BorderRadius.circular(10),
+                                  color: Colors.grey.shade200,
                                 ),
-                                child: Center(
-                                  child: Text(
-                                    product['icon'] ?? '🛍️',
-                                    style: const TextStyle(
-                                      fontSize: 28,
-                                    ),
-                                  ),
-                                ),
+                                child: image.isNotEmpty
+                                    ? ClipRRect(
+                                        borderRadius:
+                                            BorderRadius.circular(10),
+                                        child: Image.asset(
+                                          image,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.fastfood,
+                                        size: 35,
+                                      ),
                               ),
 
                               const SizedBox(width: 12),
@@ -181,16 +164,17 @@ class _CartScreenState extends State<CartScreen> {
                                     Text(
                                       name,
                                       style: const TextStyle(
+                                        fontSize: 16,
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 15,
                                       ),
                                     ),
 
-                                    const SizedBox(height: 4),
+                                    const SizedBox(height: 5),
 
                                     Text(
-                                      'Rs. $price each',
+                                      price,
                                       style: const TextStyle(
+                                        fontSize: 14,
                                         color: Color(0xFF203F89),
                                       ),
                                     ),
@@ -201,27 +185,18 @@ class _CartScreenState extends State<CartScreen> {
                                       children: [
                                         IconButton(
                                           onPressed: () {
-                                            decreaseQuantity(product);
+                                            decreaseQuantity(name);
                                           },
                                           icon: const Icon(
                                             Icons.remove_circle_outline,
                                           ),
-                                          color: const Color(0xFF203F89),
-                                          constraints:
-                                              const BoxConstraints(),
-                                          padding: const EdgeInsets.all(4),
                                         ),
 
-                                        Padding(
-                                          padding:
-                                              const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                          ),
-                                          child: Text(
-                                            '$quantity',
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                            ),
+                                        Text(
+                                          '$quantity',
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
                                           ),
                                         ),
 
@@ -232,10 +207,6 @@ class _CartScreenState extends State<CartScreen> {
                                           icon: const Icon(
                                             Icons.add_circle_outline,
                                           ),
-                                          color: const Color(0xFF203F89),
-                                          constraints:
-                                              const BoxConstraints(),
-                                          padding: const EdgeInsets.all(4),
                                         ),
                                       ],
                                     ),
@@ -243,30 +214,14 @@ class _CartScreenState extends State<CartScreen> {
                                 ),
                               ),
 
-                              const SizedBox(width: 8),
-
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    'Rs. ${price * quantity}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF203F89),
-                                    ),
-                                  ),
-
-                                  IconButton(
-                                    onPressed: () {
-                                      removeProduct(name);
-                                    },
-                                    icon: const Icon(
-                                      Icons.delete_outline,
-                                      color: Colors.red,
-                                    ),
-                                    tooltip: 'Remove item',
-                                  ),
-                                ],
+                              IconButton(
+                                onPressed: () {
+                                  removeProduct(name);
+                                },
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.red,
+                                ),
                               ),
                             ],
                           ),
@@ -280,73 +235,74 @@ class _CartScreenState extends State<CartScreen> {
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    border: Border(
-                      top: BorderSide(
-                        color: Colors.grey.shade300,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.2),
+                        blurRadius: 5,
+                        offset: const Offset(0, -2),
                       ),
-                    ),
+                    ],
                   ),
-
-                  child: SafeArea(
-                    top: false,
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Total',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment:
+                            MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total:',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
                             ),
+                          ),
 
-                            Text(
-                              'Rs. $totalPrice',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF203F89),
-                              ),
+                          Text(
+                            '$totalPrice',
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF203F89),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
+                      ),
 
-                        const SizedBox(height: 15),
+                      const SizedBox(height: 15),
 
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF203F89),
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 14,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF203F89),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 15,
                             ),
-
-                            // Navigate to Checkout
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => CheckoutScreen(
-                                    cartItems: widget.cartItems,
-                                  ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => CheckoutScreen(
+                                  cartItems: widget.cartItems,
                                 ),
-                              );
-                            },
-
-                            child: const Text('Proceed to Checkout'),
+                              ),
+                            );
+                          },
+                          child: const Text(
+                            'Proceed to Checkout',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ],
