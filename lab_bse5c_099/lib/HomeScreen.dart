@@ -1,13 +1,16 @@
 
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'login.dart';
 import 'signup.dart';
 import 'Cart.dart';
 import 'MyOrders.dart';
 import 'HelpSupport.dart';
 import 'MyProfile.dart';
+import 'Api_Services/NewsScreen.dart';
 import 'dataservices.dart';
+import 'Models/Product.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,50 +23,16 @@ class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController searchController =
       TextEditingController();
 
+  final DataServices dataServices = DataServices();
+
   String searchQuery = '';
   String selectedCategory = 'All';
 
-  // Shared cart list used by HomeScreen and CartScreen.
-  final List<Map<String, String>> cartItems = [];
+  List<Product> products = [];
+  bool isLoadingProducts = true;
+  String? productsError;
 
-  final List<Map<String, String>> products = [
-    {'name': 'Chicken Burger', 'price': 'Rs. 350', 'image': 'assets/images/products/chicken_burger.png', 'category': 'Food'},
-    {'name': 'Tea', 'price': 'Rs. 50', 'image': 'assets/images/products/tea.png', 'category': 'Drinks'},
-    {'name': 'Fries', 'price': 'Rs. 180', 'image': 'assets/images/products/fries.png', 'category': 'Food'},
-    {'name': 'Notebook', 'price': 'Rs. 120', 'image': 'assets/images/products/notebook.png', 'category': 'Stationery'},
-    {'name': '7up', 'price': 'Rs. 100', 'image': 'assets/images/products/7up.png', 'category': 'Drinks'},
-    {'name': 'Pepsi', 'price': 'Rs. 100', 'image': 'assets/images/products/pepsi.png', 'category': 'Drinks'},
-    {'name': 'Coca Cola', 'price': 'Rs. 100', 'image': 'assets/images/products/coca_cola.png', 'category': 'Drinks'},
-    {'name': 'Mountain Dew', 'price': 'Rs. 100', 'image': 'assets/images/products/mountain_dew.png', 'category': 'Drinks'},
-    {'name': 'Milo', 'price': 'Rs. 100', 'image': 'assets/images/products/milo.png', 'category': 'Drinks'},
-    {'name': 'Sandwich', 'price': 'Rs. 220', 'image': 'assets/images/products/sandwich.png', 'category': 'Food'},
-    {'name': 'Pen Set', 'price': 'Rs. 60', 'image': 'assets/images/products/pen_set.png', 'category': 'Stationery'},
-    {'name': 'Coffee', 'price': 'Rs. 150', 'image': 'assets/images/products/coffee.png', 'category': 'Drinks'},
-    {'name': 'Backpack', 'price': 'Rs. 1200', 'image': 'assets/images/products/backpack.png', 'category': 'Other'},
-    {'name': 'Hair Brush', 'price': 'Rs. 400', 'image': 'assets/images/products/hair_brush.png', 'category': 'Other'},
-    {'name': 'Pizza Slice', 'price': 'Rs. 200', 'image': 'assets/images/products/pizza_slice.png', 'category': 'Food'},
-    {'name': 'Chocolate Cake Slice', 'price': 'Rs. 150', 'image': 'assets/images/products/chocolate_cake_slice.png', 'category': 'Food'},
-    {'name': 'Water Bottle', 'price': 'Rs. 300', 'image': 'assets/images/products/water_bottle.png', 'category': 'Other'},
-    {'name': 'Sanitizer', 'price': 'Rs. 200', 'image': 'assets/images/products/sanitizer.png', 'category': 'Other'},
-    {'name': 'Highlighter Set', 'price': 'Rs. 150', 'image': 'assets/images/products/highlighter_set.png', 'category': 'Stationery'},
-    {'name': 'Stapler', 'price': 'Rs. 200', 'image': 'assets/images/products/stapler.png', 'category': 'Stationery'},
-    {'name': 'Black Ball Pen', 'price': 'Rs. 25', 'image': 'assets/images/products/black_ball_pen.png', 'category': 'Stationery'},
-    {'name': 'Blue Ball Pen', 'price': 'Rs. 25', 'image': 'assets/images/products/blue_ball_pen.png', 'category': 'Stationery'},
-    {'name': 'Title Page', 'price': 'Rs. 15', 'image': 'assets/images/products/title_page.png', 'category': 'Stationery'},
-    {'name': '50 A4 Sheets', 'price': 'Rs. 200', 'image': 'assets/images/products/a4_sheets.png', 'category': 'Stationery'},
-    {'name': 'Lays', 'price': 'Rs. 80', 'image': 'assets/images/products/lays.png', 'category': 'Food'},
-    {'name': 'Card Holder', 'price': 'Rs. 200', 'image': 'assets/images/products/card_holder.png', 'category': 'Other'},
-    {'name': 'Chicken Roll', 'price': 'Rs. 180', 'image': 'assets/images/products/chicken_roll.png', 'category': 'Food'},
-    {'name': 'Zinger Burger', 'price': 'Rs. 400', 'image': 'assets/images/products/zinger_burger.png', 'category': 'Food'},
-    {'name': 'Samosa', 'price': 'Rs. 40', 'image': 'assets/images/products/samosa.png', 'category': 'Food'},
-    {'name': 'Shawarma', 'price': 'Rs. 250', 'image': 'assets/images/products/shawarma.png', 'category': 'Food'},
-    {'name': 'Chocolate Bar', 'price': 'Rs. 100', 'image': 'assets/images/products/chocolate_bar.png', 'category': 'Food'},
-    {'name': 'Fresh Juice', 'price': 'Rs. 150', 'image': 'assets/images/products/fresh_juice.png', 'category': 'Drinks'},
-    {'name': 'Water', 'price': 'Rs. 50', 'image': 'assets/images/products/water.png', 'category': 'Drinks'},
-    {'name': 'Eraser', 'price': 'Rs. 20', 'image': 'assets/images/products/eraser.png', 'category': 'Stationery'},
-    {'name': 'Geometry Box', 'price': 'Rs. 250', 'image': 'assets/images/products/geometry_box.png', 'category': 'Stationery'},
-    {'name': 'Umbrella', 'price': 'Rs. 500', 'image': 'assets/images/products/umbrella.png', 'category': 'Other'},
-  ];
+  final List<Map<String, String>> cartItems = [];
 
   final List<Map<String, dynamic>> categories = [
     {'name': 'Food', 'icon': Icons.restaurant},
@@ -72,14 +41,69 @@ class _HomeScreenState extends State<HomeScreen> {
     {'name': 'Other', 'icon': Icons.shopping_bag},
   ];
 
-  List<Map<String, String>> get filteredProducts {
+  @override
+  void initState() {
+    super.initState();
+    loadProducts();
+    loadCategoryPreference();
+  }
+
+  // Retrieve products from Firestore.
+  Future<void> loadProducts() async {
+    try {
+      setState(() {
+        isLoadingProducts = true;
+        productsError = null;
+      });
+
+      final loadedProducts = await dataServices.getProducts();
+
+      if (!mounted) return;
+
+      setState(() {
+        products = loadedProducts;
+        isLoadingProducts = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        productsError = error.toString();
+        isLoadingProducts = false;
+      });
+    }
+  }
+
+  // Load previously selected category.
+  Future<void> loadCategoryPreference() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final savedCategory =
+        prefs.getString('selectedCategory') ?? 'All';
+
+    if (!mounted) return;
+
+    setState(() {
+      selectedCategory = savedCategory;
+    });
+  }
+
+  // Save selected category.
+  Future<void> saveCategoryPreference(String category) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString('selectedCategory', category);
+  }
+
+  // Search and category filtering.
+  List<Product> get filteredProducts {
     final filtered = products.where((product) {
-      final matchesSearch = product['name']!
+      final matchesSearch = product.name
           .toLowerCase()
           .contains(searchQuery.toLowerCase());
 
       final matchesCategory = selectedCategory == 'All' ||
-          product['category'] == selectedCategory;
+          product.category == selectedCategory;
 
       return matchesSearch && matchesCategory;
     }).toList();
@@ -97,14 +121,14 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  // Add a separate copy of the selected product.
+  // Add product to cart.
   void addToCart(Map<String, String> product) {
     setState(() {
       cartItems.add(Map<String, String>.from(product));
     });
   }
 
-  // Open the cart and refresh the cart count when returning.
+  // Open cart.
   void openCart() async {
     await Navigator.push(
       context,
@@ -138,7 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Retrieve the logged-in user's profile from Firestore.
+  // Retrieve logged-in user's profile.
   Future<void> openProfile() async {
     User? user = FirebaseAuth.instance.currentUser;
 
@@ -146,8 +170,6 @@ class _HomeScreenState extends State<HomeScreen> {
       openLogin();
       return;
     }
-
-    DataServices dataServices = DataServices();
 
     Map<String, dynamic>? userData =
         await dataServices.getUser(user.uid);
@@ -168,14 +190,288 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  // Open Campus News.
+  void openNews() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const NewsScreen(),
+      ),
+    );
+  }
+
+  // Check whether a user is logged in.
+  bool get isUserLoggedIn {
+    return FirebaseAuth.instance.currentUser != null;
+  }
+
+  // Add or edit a product.
+  Future<void> showProductDialog({Product? product}) async {
+    if (!isUserLoggedIn) {
+      openLogin();
+      return;
+    }
+
+    final nameController =
+        TextEditingController(text: product?.name ?? '');
+
+    final priceController =
+        TextEditingController(text: product?.price ?? '');
+
+    final imageController =
+        TextEditingController(text: product?.image ?? '');
+
+    String category = product?.category ?? 'Food';
+
+    final formKey = GlobalKey<FormState>();
+
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: Text(
+                product == null ? 'Add Product' : 'Edit Product',
+              ),
+              content: SingleChildScrollView(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextFormField(
+                        controller: nameController,
+                        decoration: const InputDecoration(
+                          labelText: 'Product Name',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Enter product name';
+                          }
+                          return null;
+                        },
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      TextFormField(
+                        controller: priceController,
+                        decoration: const InputDecoration(
+                          labelText: 'Product Price',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Enter product price';
+                          }
+                          return null;
+                        },
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      TextFormField(
+                        controller: imageController,
+                        decoration: const InputDecoration(
+                          labelText: 'Image Asset Path',
+                          hintText: 'assets/images/product.png',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Enter image asset path';
+                          }
+                          return null;
+                        },
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      DropdownButtonFormField<String>(
+                        value: category,
+                        decoration: const InputDecoration(
+                          labelText: 'Category',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'Food',
+                            child: Text('Food'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'Stationery',
+                            child: Text('Stationery'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'Drinks',
+                            child: Text('Drinks'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'Other',
+                            child: Text('Other'),
+                          ),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) {
+                            setDialogState(() {
+                              category = value;
+                            });
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext, false);
+                  },
+                  child: const Text('Cancel'),
+                ),
+
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF203F89),
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () {
+                    if (formKey.currentState!.validate()) {
+                      Navigator.pop(dialogContext, true);
+                    }
+                  },
+                  child: Text(
+                    product == null ? 'Add' : 'Update',
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (result == true) {
+      try {
+        final newProduct = Product(
+          id: product?.id ??
+              DateTime.now().millisecondsSinceEpoch.toString(),
+          name: nameController.text.trim(),
+          price: priceController.text.trim(),
+          image: imageController.text.trim(),
+          category: category,
+        );
+
+        if (product == null) {
+          await dataServices.addProduct(newProduct);
+        } else {
+          await dataServices.updateProduct(newProduct);
+        }
+
+        await loadProducts();
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              product == null
+                  ? 'Product added successfully'
+                  : 'Product updated successfully',
+            ),
+          ),
+        );
+      } catch (error) {
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Operation failed: $error'),
+          ),
+        );
+      }
+    }
+
+    nameController.dispose();
+    priceController.dispose();
+    imageController.dispose();
+  }
+
+  // Delete product.
+  Future<void> deleteProduct(Product product) async {
+    if (!isUserLoggedIn) {
+      openLogin();
+      return;
+    }
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Product'),
+          content: Text(
+            'Are you sure you want to delete ${product.name}?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm == true) {
+      try {
+        await dataServices.deleteProduct(product.id);
+
+        await loadProducts();
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Product deleted successfully'),
+          ),
+        );
+      } catch (error) {
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Delete failed: $error'),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
+
         title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -198,8 +494,22 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+
         actions: [
-          // Shopping cart with live item count.
+          // Product management button for logged-in users.
+          if (isUserLoggedIn)
+            IconButton(
+              onPressed: () {
+                showProductDialog();
+              },
+              tooltip: 'Add Product',
+              icon: const Icon(
+                Icons.add_box_outlined,
+                color: Color(0xFF203F89),
+              ),
+            ),
+
+          // Shopping cart.
           IconButton(
             onPressed: openCart,
             tooltip: 'Shopping Cart',
@@ -273,6 +583,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   searchQuery = '';
                   searchController.clear();
                 });
+
+                saveCategoryPreference('All');
               } else if (value == 'profile') {
                 openProfile();
               } else if (value == 'orders') {
@@ -289,6 +601,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     builder: (context) => const HelpSupportScreen(),
                   ),
                 );
+              } else if (value == 'news') {
+                openNews();
               }
             },
             itemBuilder: (context) => const [
@@ -329,6 +643,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     Icon(Icons.help_outline),
                     SizedBox(width: 10),
                     Text('Help & Support'),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'news',
+                child: Row(
+                  children: [
+                    Icon(Icons.newspaper),
+                    SizedBox(width: 10),
+                    Text('Campus News'),
                   ],
                 ),
               ),
@@ -471,10 +795,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     return Expanded(
                       child: GestureDetector(
                         onTap: () {
+                          final newCategory =
+                              isSelected ? 'All' : name;
+
                           setState(() {
-                            selectedCategory =
-                                isSelected ? 'All' : name;
+                            selectedCategory = newCategory;
                           });
+
+                          saveCategoryPreference(newCategory);
                         },
                         child: Column(
                           children: [
@@ -529,12 +857,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: Color(0xFF203F89),
                       ),
                     ),
+
                     if (selectedCategory != 'All')
                       TextButton(
                         onPressed: () {
                           setState(() {
                             selectedCategory = 'All';
                           });
+
+                          saveCategoryPreference('All');
                         },
                         child: const Text('View All'),
                       ),
@@ -543,7 +874,26 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 const SizedBox(height: 15),
 
-                if (filteredProducts.isEmpty)
+                if (isLoadingProducts)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(30),
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+                else if (productsError != null)
+                  Center(
+                    child: Column(
+                      children: [
+                        const Text('Unable to load products'),
+                        TextButton(
+                          onPressed: loadProducts,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (filteredProducts.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 40),
                     child: Column(
@@ -580,11 +930,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       final product = filteredProducts[index];
 
                       return productCard(
-                        name: product['name']!,
-                        price: product['price']!,
-                        imagePath: product['image']!,
-                        category: product['category']!,
-                        onAdd: () => addToCart(product),
+                        product: product,
+                        onAdd: () {
+                          addToCart({
+                            'name': product.name,
+                            'price': product.price,
+                            'image': product.image,
+                            'category': product.category,
+                          });
+                        },
                       );
                     },
                   ),
@@ -600,10 +954,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Product card.
   Widget productCard({
-    required String name,
-    required String price,
-    required String imagePath,
-    required String category,
+    required Product product,
     required VoidCallback onAdd,
   }) {
     return Card(
@@ -631,18 +982,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(8),
                     child: Image.asset(
-                      imagePath,
+                      product.image,
                       fit: BoxFit.contain,
                       width: double.infinity,
                       height: double.infinity,
+                      errorBuilder: (context, error, stackTrace) {
+                        return const Icon(
+                          Icons.image_not_supported,
+                          size: 45,
+                          color: Colors.blueGrey,
+                        );
+                      },
                     ),
                   ),
                 ),
               ),
             ),
+
             const SizedBox(height: 9),
+
             Text(
-              name,
+              product.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -651,20 +1011,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: Color(0xFF202A44),
               ),
             ),
+
             const SizedBox(height: 4),
+
             Text(
-              category,
+              product.category,
               style: const TextStyle(
                 fontSize: 11,
                 color: Colors.blueGrey,
               ),
             ),
+
             const SizedBox(height: 7),
+
             Row(
               children: [
                 Expanded(
                   child: Text(
-                    price,
+                    product.price,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -674,6 +1038,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
+
                 InkWell(
                   onTap: onAdd,
                   borderRadius: BorderRadius.circular(20),
@@ -688,6 +1053,42 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
+
+            // Edit and Delete buttons for logged-in users.
+            if (isUserLoggedIn) ...[
+              const Divider(height: 12),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      showProductDialog(product: product);
+                    },
+                    tooltip: 'Edit Product',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(
+                      Icons.edit,
+                      color: Color(0xFF203F89),
+                      size: 20,
+                    ),
+                  ),
+
+                  IconButton(
+                    onPressed: () {
+                      deleteProduct(product);
+                    },
+                    tooltip: 'Delete Product',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.red,
+                      size: 20,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

@@ -1,5 +1,6 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'Models/Product.dart';
 
 class DataServices {
   // CREATE USER
@@ -35,5 +36,43 @@ class DataServices {
     }
 
     return null;
+  }
+
+  // CREATE PRODUCT
+  Future<void> addProduct(Product product) async {
+    await FirebaseFirestore.instance
+        .collection('products')
+        .doc(product.id)
+        .set(product.toMap());
+  }
+
+  // READ ALL PRODUCTS
+  Future<List<Product>> getProducts() async {
+    QuerySnapshot snapshot = await FirebaseFirestore.instance
+        .collection('products')
+        .get();
+
+    return snapshot.docs.map((doc) {
+      return Product.fromMap(
+        doc.id,
+        doc.data() as Map<String, dynamic>,
+      );
+    }).toList();
+  }
+
+  // UPDATE PRODUCT
+  Future<void> updateProduct(Product product) async {
+    await FirebaseFirestore.instance
+        .collection('products')
+        .doc(product.id)
+        .update(product.toMap());
+  }
+
+  // DELETE PRODUCT
+  Future<void> deleteProduct(String id) async {
+    await FirebaseFirestore.instance
+        .collection('products')
+        .doc(id)
+        .delete();
   }
 }
