@@ -16,12 +16,14 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  static const Color primaryColor = Color(0xFF172554);
-  static const Color accentColor = Color(0xFF6366F1);
-  static const Color backgroundColor = Color(0xFFF8FAFC);
-  static const Color lavenderColor = Color(0xFFEEF2FF);
-  static const Color secondaryTextColor = Color(0xFF64748B);
-  static const Color borderColor = Color(0xFFE2E8F0);
+  static const Color primaryColor = Color(0xFF18181B);
+  static const Color accentColor = Color(0xFF059669);
+  static const Color backgroundColor = Color(0xFFF4F4F5);
+  static const Color cardColor = Color(0xFFFFFFFF);
+  static const Color textColor = Color(0xFF27272A);
+  static const Color secondaryTextColor = Color(0xFF71717A);
+  static const Color borderColor = Color(0xFFE4E4E7);
+  static const Color lightAccentColor = Color(0xFFECFDF5);
 
   final _formKey = GlobalKey<FormState>();
 
@@ -55,22 +57,44 @@ class _SignUpScreenState extends State<SignUpScreen> {
   InputDecoration inputDecoration(String hint, IconData icon) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: secondaryTextColor),
-      prefixIcon: Icon(icon, color: primaryColor),
+      hintStyle: const TextStyle(
+        color: secondaryTextColor,
+        fontSize: 14,
+      ),
+      prefixIcon: Icon(
+        icon,
+        color: accentColor,
+        size: 21,
+      ),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: cardColor,
+      contentPadding: const EdgeInsets.symmetric(
+        vertical: 17,
+        horizontal: 16,
+      ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: borderColor),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: borderColor),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(
           color: accentColor,
+          width: 1.5,
+        ),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Colors.red),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: Colors.red,
           width: 1.5,
         ),
       ),
@@ -159,8 +183,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: backgroundColor,
+
       appBar: AppBar(
         backgroundColor: primaryColor,
+        elevation: 0,
         iconTheme: const IconThemeData(
           color: Colors.white,
         ),
@@ -172,14 +199,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
         ),
       ),
-      backgroundColor: backgroundColor,
+
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: 24),
+            padding: const EdgeInsets.symmetric(vertical: 28),
             child: Container(
               width: 400,
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: borderColor),
+              ),
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -189,13 +222,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       height: 85,
                       width: 85,
                       decoration: const BoxDecoration(
-                        color: lavenderColor,
+                        color: lightAccentColor,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.person_add_alt_1,
-                        size: 45,
-                        color: primaryColor,
+                        size: 42,
+                        color: accentColor,
                       ),
                     ),
 
@@ -204,7 +237,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     const Text(
                       'Create Account',
                       style: TextStyle(
-                        fontSize: 29,
+                        fontSize: 28,
                         fontWeight: FontWeight.bold,
                         color: primaryColor,
                       ),
@@ -216,7 +249,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       'Join the CampusConnect community',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         color: secondaryTextColor,
                       ),
                     ),
@@ -314,18 +347,28 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     const SizedBox(height: 16),
 
-                    // Semester Dropdown
                     DropdownButtonFormField<String>(
                       value: selectedSemester,
                       decoration: inputDecoration(
                         'Select Semester',
                         Icons.school_outlined,
                       ),
+                      dropdownColor: cardColor,
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: accentColor,
+                      ),
                       items: List.generate(
                         8,
                         (index) => DropdownMenuItem<String>(
                           value: '${index + 1}',
-                          child: Text('Semester ${index + 1}'),
+                          child: Text(
+                            'Semester ${index + 1}',
+                            style: const TextStyle(
+                              color: textColor,
+                              fontSize: 14,
+                            ),
+                          ),
                         ),
                       ),
                       onChanged: (value) {
@@ -384,7 +427,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         message,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: isSuccess ? Colors.green : Colors.red,
+                          color: isSuccess ? accentColor : Colors.red,
                           fontSize: 13,
                         ),
                       ),
@@ -393,20 +436,27 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     SizedBox(
                       width: double.infinity,
-                      height: 50,
+                      height: 52,
                       child: ElevatedButton(
                         onPressed: isLoading ? null : createAccount,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColor,
+                          backgroundColor: accentColor,
                           foregroundColor: Colors.white,
+                          disabledBackgroundColor:
+                              accentColor.withOpacity(0.6),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(9),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         child: isLoading
-                            ? const CircularProgressIndicator(
-                                color: Colors.white,
+                            ? const SizedBox(
+                                height: 22,
+                                width: 22,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2.5,
+                                ),
                               )
                             : const Text(
                                 'Create Account',

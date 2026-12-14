@@ -19,8 +19,12 @@ class MyProfileScreen extends StatefulWidget {
 }
 
 class _MyProfileScreenState extends State<MyProfileScreen> {
-  static const Color primaryColor = Color(0xFF203F89);
-  static const Color backgroundColor = Color(0xFFF8FAFC);
+  static const Color primaryColor = Color(0xFF18181B);
+  static const Color accentColor = Color(0xFF059669);
+  static const Color backgroundColor = Color(0xFFF4F4F5);
+  static const Color lightAccentColor = Color(0xFFECFDF5);
+  static const Color secondaryTextColor = Color(0xFF71717A);
+  static const Color borderColor = Color(0xFFE4E4E7);
 
   final DataServices dataServices = DataServices();
 
@@ -33,17 +37,14 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
   bool isLoading = false;
 
-  // FIELD EDITING STATES
   bool isNameEditing = false;
   bool isSemesterEditing = false;
   bool isDobEditing = false;
 
-  // ORIGINAL VALUES
   late String originalName;
   late String originalDob;
   late String originalSemester;
 
-  // CHECK WHETHER ANY FIELD HAS CHANGED
   bool get hasChanges {
     return nameController.text.trim() != originalName ||
         dobController.text.trim() != originalDob ||
@@ -66,12 +67,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         ? '1'
         : widget.userData.semester;
 
-    // SAVE ORIGINAL VALUES
     originalName = nameController.text.trim();
     originalDob = dobController.text.trim();
     originalSemester = selectedSemester;
 
-    // LISTEN FOR NAME AND DOB CHANGES
     nameController.addListener(() {
       if (mounted) {
         setState(() {});
@@ -109,7 +108,6 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         isLoading = true;
       });
 
-      // CREATE UPDATED USER OBJECT
       User updatedUser = User(
         uid: user.uid,
         name: nameController.text.trim(),
@@ -119,10 +117,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         semester: selectedSemester,
       );
 
-      // UPDATE USER IN FIRESTORE
       await dataServices.updateUser(updatedUser);
 
-      // RESET ORIGINAL VALUES AFTER SUCCESSFUL UPDATE
       originalName = nameController.text.trim();
       originalDob = dobController.text.trim();
       originalSemester = selectedSemester;
@@ -148,6 +144,191 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to update profile: $error'),
+        ),
+      );
+    }
+  }
+
+  // CHANGE PASSWORD
+  Future<void> changePassword() async {
+    final currentPasswordController = TextEditingController();
+    final newPasswordController = TextEditingController();
+    final confirmPasswordController = TextEditingController();
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Change Password'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: currentPasswordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Current Password',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                TextField(
+                  controller: newPasswordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'New Password',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                TextField(
+                  controller: confirmPasswordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Confirm New Password',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: accentColor,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Update Password'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true) {
+      currentPasswordController.dispose();
+      newPasswordController.dispose();
+      confirmPasswordController.dispose();
+      return;
+    }
+
+    final currentPassword = currentPasswordController.text;
+    final newPassword = newPasswordController.text;
+    final confirmPassword = confirmPasswordController.text;
+
+    currentPasswordController.dispose();
+    newPasswordController.dispose();
+    confirmPasswordController.dispose();
+
+    if (currentPassword.isEmpty ||
+        newPassword.isEmpty ||
+        confirmPassword.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fill all password fields.'),
+        ),
+      );
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'New password must be at least 6 characters.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (newPassword != confirmPassword) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('New passwords do not match.'),
+        ),
+      );
+      return;
+    }
+
+    if (currentPassword == newPassword) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'New password must be different from current password.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    try {
+      final user = auth.FirebaseAuth.instance.currentUser;
+
+      if (user == null || user.email == null) {
+        throw Exception('User not found.');
+      }
+
+      final credential = auth.EmailAuthProvider.credential(
+        email: user.email!,
+        password: currentPassword,
+      );
+
+      await user.reauthenticateWithCredential(credential);
+
+      await user.updatePassword(newPassword);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Password changed successfully!'),
+          backgroundColor: accentColor,
+        ),
+      );
+    } on auth.FirebaseAuthException catch (error) {
+      if (!mounted) return;
+
+      String message;
+
+      if (error.code == 'wrong-password' ||
+          error.code == 'invalid-credential') {
+        message = 'Your current password is incorrect.';
+      } else if (error.code == 'weak-password') {
+        message = 'Please choose a stronger password.';
+      } else if (error.code == 'requires-recent-login') {
+        message =
+            'Please log in again before changing your password.';
+      } else {
+        message = error.message ?? 'Failed to change password.';
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to change password: $error'),
         ),
       );
     }
@@ -218,10 +399,18 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   }) {
     return InputDecoration(
       hintText: hint,
-      prefixIcon: Icon(icon, color: primaryColor),
+      hintStyle: const TextStyle(
+        color: secondaryTextColor,
+        fontSize: 14,
+      ),
+      prefixIcon: Icon(
+        icon,
+        color: accentColor,
+        size: 21,
+      ),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: const Color(0xFFF8FAFC),
+      fillColor: backgroundColor,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: 16,
         vertical: 17,
@@ -229,20 +418,26 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(
-          color: Color(0xFFE2E8F0),
+          color: borderColor,
         ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(
-          color: Color(0xFFE2E8F0),
+          color: borderColor,
         ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(
-          color: primaryColor,
+          color: accentColor,
           width: 1.5,
+        ),
+      ),
+      disabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: borderColor,
         ),
       ),
     );
@@ -258,8 +453,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       iconSize: 20,
       tooltip: isEditing ? 'Finish editing' : 'Edit',
       icon: Icon(
-        isEditing ? Icons.check : Icons.edit,
-        color: primaryColor,
+        isEditing
+            ? Icons.check_circle_outline
+            : Icons.edit_outlined,
+        color: accentColor,
       ),
       onPressed: onPressed,
     );
@@ -274,7 +471,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         style: const TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF334155),
+          color: primaryColor,
         ),
       ),
     );
@@ -312,6 +509,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // PROFILE HEADER
                 Center(
                   child: Column(
                     children: [
@@ -321,39 +519,39 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                           shape: BoxShape.circle,
                           color: Colors.white,
                           border: Border.all(
-                            color: const Color(0xFFE2E8F0),
+                            color: borderColor,
                             width: 1.5,
                           ),
                         ),
                         child: const CircleAvatar(
                           radius: 55,
-                          backgroundColor: Color(0xFFE8F0FF),
+                          backgroundColor: lightAccentColor,
                           child: Icon(
                             Icons.person_rounded,
                             size: 58,
-                            color: primaryColor,
+                            color: accentColor,
                           ),
                         ),
                       ),
 
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
 
                       const Text(
                         'Personal Profile',
                         style: TextStyle(
-                          fontSize: 21,
+                          fontSize: 23,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
+                          color: primaryColor,
                         ),
                       ),
 
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 6),
 
                       const Text(
                         'Manage your personal information',
                         style: TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF64748B),
+                          color: secondaryTextColor,
                         ),
                       ),
                     ],
@@ -362,29 +560,56 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
                 const SizedBox(height: 30),
 
+                // PERSONAL INFORMATION CARD
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: const Color(0xFFE2E8F0),
+                      color: borderColor,
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.025),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
 
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Personal Information',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          color: primaryColor,
-                        ),
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(9),
+                            decoration: BoxDecoration(
+                              color: lightAccentColor,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(
+                              Icons.person_outline,
+                              color: accentColor,
+                              size: 21,
+                            ),
+                          ),
+
+                          const SizedBox(width: 12),
+
+                          const Text(
+                            'Personal Information',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                              color: primaryColor,
+                            ),
+                          ),
+                        ],
                       ),
 
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 25),
 
                       // FULL NAME
                       fieldLabel('Full Name'),
@@ -412,7 +637,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                         },
                       ),
 
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 20),
 
                       // EMAIL
                       fieldLabel('Email Address'),
@@ -426,7 +651,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                         ),
                       ),
 
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 20),
 
                       // PHONE
                       fieldLabel('Phone Number'),
@@ -445,11 +670,11 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: () {},
+                          onPressed: changePassword,
                           child: const Text(
-                            'Forgot Password?',
+                            'Change Password?',
                             style: TextStyle(
-                              color: primaryColor,
+                              color: accentColor,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -495,7 +720,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                             : null,
                       ),
 
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 20),
 
                       // DATE OF BIRTH
                       fieldLabel('Date of Birth'),
@@ -539,9 +764,11 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                         : saveProfile,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryColor,
-                      disabledBackgroundColor: Colors.grey.shade300,
+                      disabledBackgroundColor:
+                          Colors.grey.shade300,
                       foregroundColor: Colors.white,
-                      disabledForegroundColor: Colors.grey.shade600,
+                      disabledForegroundColor:
+                          Colors.grey.shade600,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

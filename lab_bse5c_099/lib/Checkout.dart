@@ -14,8 +14,12 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  static const Color primaryColor = Color(0xFF203F89);
-  static const Color backgroundColor = Color(0xFFF8FAFC);
+  static const Color primaryColor = Color(0xFF18181B);
+  static const Color accentColor = Color(0xFF059669);
+  static const Color backgroundColor = Color(0xFFF4F4F5);
+  static const Color textColor = Color(0xFF27272A);
+  static const Color secondaryColor = Color(0xFF71717A);
+  static const Color cardColor = Color(0xFFFFFFFF);
 
   final TextEditingController roomController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
@@ -75,18 +79,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       backgroundColor: backgroundColor,
 
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: primaryColor,
+        foregroundColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(
-          color: primaryColor,
-        ),
         title: const Text(
           'Checkout',
           style: TextStyle(
-            color: primaryColor,
             fontWeight: FontWeight.bold,
+            fontSize: 19,
           ),
         ),
+        centerTitle: true,
       ),
 
       body: SafeArea(
@@ -99,28 +102,84 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // CHECKOUT INTRODUCTION
+
                 const Text(
-                  'Current Cart Items',
+                  'Complete Your Order',
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: primaryColor,
                   ),
                 ),
 
-                const SizedBox(height: 15),
+                const SizedBox(height: 5),
+
+                const Text(
+                  'Review your items and provide delivery details.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: secondaryColor,
+                  ),
+                ),
+
+                const SizedBox(height: 28),
+
+                // CURRENT CART ITEMS
+
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.shopping_bag_outlined,
+                      color: accentColor,
+                      size: 22,
+                    ),
+                    const SizedBox(width: 9),
+                    const Text(
+                      'Order Items',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        color: primaryColor,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${widget.cartItems.length} items',
+                      style: const TextStyle(
+                        color: secondaryColor,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 14),
 
                 if (widget.cartItems.isEmpty)
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(25),
-                      child: Text(
-                        'Your cart is empty',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.grey,
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(25),
+                    decoration: BoxDecoration(
+                      color: cardColor,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Column(
+                      children: [
+                        Icon(
+                          Icons.shopping_cart_outlined,
+                          size: 45,
+                          color: secondaryColor,
                         ),
-                      ),
+                        SizedBox(height: 10),
+                        Text(
+                          'Your cart is empty',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: secondaryColor,
+                          ),
+                        ),
+                      ],
                     ),
                   )
                 else
@@ -130,98 +189,294 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     final price = getPrice(item['price'] ?? '0');
                     final itemTotal = price * quantity;
 
-                    return Card(
-                      color: Colors.white,
-                      elevation: 1,
-                      margin: const EdgeInsets.only(bottom: 12),
-
-                      child: Padding(
-                        padding: const EdgeInsets.all(15),
-
-                        child: Row(
-                          children: [
-                            Text(
-                              item['icon'] ?? '🛒',
-                              style: const TextStyle(fontSize: 30),
-                            ),
-
-                            const SizedBox(width: 15),
-
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item['name'] ?? '',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-
-                                  const SizedBox(height: 5),
-
-                                  Text(
-                                    'Rs. $price x $quantity',
-                                    style: const TextStyle(
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            Text(
-                              'Rs. $itemTotal',
-                              style: const TextStyle(
-                                color: primaryColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 11),
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: cardColor,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: const Color(0xFFE4E4E7),
                         ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            height: 48,
+                            width: 48,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFD1FAE5),
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: const Icon(
+                              Icons.shopping_bag_outlined,
+                              color: accentColor,
+                              size: 25,
+                            ),
+                          ),
+
+                          const SizedBox(width: 13),
+
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item['name'] ?? '',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    color: textColor,
+                                  ),
+                                ),
+
+                                const SizedBox(height: 5),
+
+                                Text(
+                                  'Rs. $price × $quantity',
+                                  style: const TextStyle(
+                                    color: secondaryColor,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(width: 8),
+
+                          Text(
+                            'Rs. $itemTotal',
+                            style: const TextStyle(
+                              color: accentColor,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
                       ),
                     );
                   }),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
 
-                const Text(
-                  'Order Summary',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: primaryColor,
+                // ORDER SUMMARY
+
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.receipt_long_outlined,
+                      color: accentColor,
+                      size: 22,
+                    ),
+                    SizedBox(width: 9),
+                    Text(
+                      'Order Summary',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        color: primaryColor,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 14),
+
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: cardColor,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFFE4E4E7),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Subtotal',
+                            style: TextStyle(
+                              color: secondaryColor,
+                              fontSize: 14,
+                            ),
+                          ),
+                          Text(
+                            'Rs. $totalPrice',
+                            style: const TextStyle(
+                              color: textColor,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 15),
+                        child: Divider(
+                          color: Color(0xFFE4E4E7),
+                          height: 1,
+                        ),
+                      ),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Total Amount',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: primaryColor,
+                            ),
+                          ),
+
+                          Text(
+                            'Rs. $totalPrice',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: accentColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
 
-                const SizedBox(height: 15),
+                const SizedBox(height: 28),
 
-                Card(
-                  color: Colors.white,
-                  elevation: 1,
+                // DELIVERY INFORMATION
 
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.local_shipping_outlined,
+                      color: accentColor,
+                      size: 22,
+                    ),
+                    SizedBox(width: 9),
+                    Text(
+                      'Delivery Information',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        color: primaryColor,
+                      ),
+                    ),
+                  ],
+                ),
 
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Total Amount',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                const SizedBox(height: 14),
+
+                Container(
+                  padding: const EdgeInsets.all(17),
+                  decoration: BoxDecoration(
+                    color: cardColor,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFFE4E4E7),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Room Number',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: textColor,
+                        ),
+                      ),
+
+                      const SizedBox(height: 9),
+
+                      TextFormField(
+                        controller: roomController,
+                        decoration: InputDecoration(
+                          hintText: 'e.g. C321, S201, K120',
+                          hintStyle: const TextStyle(
+                            color: secondaryColor,
+                            fontSize: 13,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.meeting_room_outlined,
+                            color: accentColor,
+                          ),
+                          filled: true,
+                          fillColor: backgroundColor,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(11),
+                            borderSide: BorderSide.none,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(11),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE4E4E7),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(11),
+                            borderSide: const BorderSide(
+                              color: accentColor,
+                              width: 1.5,
+                            ),
                           ),
                         ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Please enter your room number';
+                          }
 
+                          if (!RegExp(r'^[CcSsAaZzKk]\d{3}$')
+                              .hasMatch(value.trim())) {
+                            return 'Enter a valid room number (e.g. C321, S201, K120)';
+                          }
+
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 30),
+
+                // PLACE ORDER BUTTON
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+
+                  child: ElevatedButton(
+                    onPressed: placeOrder,
+
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: accentColor,
+                      foregroundColor: Colors.white,
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.check_circle_outline),
+                        SizedBox(width: 9),
                         Text(
-                          'Rs. $totalPrice',
-                          style: const TextStyle(
-                            fontSize: 18,
+                          'Place Order',
+                          style: TextStyle(
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: primaryColor,
                           ),
                         ),
                       ],
@@ -229,74 +484,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 15),
 
-                const Text(
-                  'Delivery Information',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: primaryColor,
+                const Center(
+                  child: Text(
+                    'Thank you for choosing CampusConnect!',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: secondaryColor,
+                    ),
                   ),
                 ),
 
                 const SizedBox(height: 15),
-
-                const Text(
-                  'Room Number',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                TextFormField(
-                  controller: roomController,
-                  decoration: InputDecoration(
-                    hintText: 'Enter your room number',
-                    prefixIcon: const Icon(
-                      Icons.meeting_room_outlined,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter your room number';
-                    }
-
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: 30),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-
-                  child: ElevatedButton(
-                    onPressed: placeOrder,
-
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryColor,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-
-                    child: const Text(
-                      'Place Order',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
               ],
             ),
           ),

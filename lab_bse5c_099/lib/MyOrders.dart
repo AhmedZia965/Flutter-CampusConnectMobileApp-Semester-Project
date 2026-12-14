@@ -4,8 +4,12 @@ import 'package:flutter/material.dart';
 class MyOrdersScreen extends StatelessWidget {
   const MyOrdersScreen({super.key});
 
-  static const Color primaryColor = Color(0xFF203F89);
-  static const Color backgroundColor = Color(0xFFF8FAFC);
+  static const Color primaryColor = Color(0xFF18181B);
+  static const Color accentColor = Color(0xFF059669);
+  static const Color backgroundColor = Color(0xFFF4F4F5);
+  static const Color cardColor = Color(0xFFFFFFFF);
+  static const Color textColor = Color(0xFF27272A);
+  static const Color secondaryTextColor = Color(0xFF71717A);
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +17,7 @@ class MyOrdersScreen extends StatelessWidget {
       backgroundColor: backgroundColor,
 
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: cardColor,
         elevation: 0,
         iconTheme: const IconThemeData(
           color: primaryColor,
@@ -29,14 +33,14 @@ class MyOrdersScreen extends StatelessWidget {
 
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           children: [
             const Text(
               'Your Orders',
               style: TextStyle(
-                fontSize: 24,
+                fontSize: 25,
                 fontWeight: FontWeight.bold,
-                color: primaryColor,
+                color: textColor,
               ),
             ),
 
@@ -46,45 +50,64 @@ class MyOrdersScreen extends StatelessWidget {
               'Keep track of your campus purchases.',
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.blueGrey,
+                color: secondaryTextColor,
               ),
             ),
 
-            const SizedBox(height: 22),
+            const SizedBox(height: 28),
 
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 70),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.receipt_long_outlined,
-                      size: 75,
-                      color: Colors.blueGrey.shade300,
-                    ),
-
-                    const SizedBox(height: 15),
-
-                    const Text(
-                      'No Orders Yet',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: primaryColor,
-                      ),
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    const Text(
-                      'Your orders will appear here.',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.blueGrey,
-                      ),
-                    ),
-                  ],
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 45,
+              ),
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: const Color(0xFFE4E4E7),
                 ),
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    height: 100,
+                    width: 100,
+                    decoration: BoxDecoration(
+                      color: accentColor.withOpacity(0.10),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.receipt_long_outlined,
+                      size: 48,
+                      color: accentColor,
+                    ),
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  const Text(
+                    'No Orders Yet',
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.bold,
+                      color: textColor,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  const Text(
+                    'Your orders will appear here once you make your first campus purchase.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      color: secondaryTextColor,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

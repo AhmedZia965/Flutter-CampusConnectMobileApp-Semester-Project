@@ -1,11 +1,126 @@
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-class HelpSupportScreen extends StatelessWidget {
+class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
 
-  static const Color primaryColor = Color(0xFF203F89);
-  static const Color backgroundColor = Color(0xFFF8FAFC);
+  @override
+  State<HelpSupportScreen> createState() => _HelpSupportScreenState();
+}
+
+class _HelpSupportScreenState extends State<HelpSupportScreen> {
+  static const Color primaryColor = Color(0xFF18181B);
+  static const Color accentColor = Color(0xFF059669);
+  static const Color backgroundColor = Color(0xFFF4F4F5);
+  static const Color secondaryTextColor = Color(0xFF71717A);
+
+  final TextEditingController feedbackController = TextEditingController();
+
+  bool isSubmitting = false;
+
+  int get wordCount {
+    final text = feedbackController.text.trim();
+
+    if (text.isEmpty) {
+      return 0;
+    }
+
+    return text.split(RegExp(r'\s+')).length;
+  }
+
+  @override
+  void dispose() {
+    feedbackController.dispose();
+    super.dispose();
+  }
+
+  Future<void> submitFeedback() async {
+    final feedback = feedbackController.text.trim();
+
+    if (feedback.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter your feedback.')),
+      );
+      return;
+    }
+
+    if (wordCount > 300) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Feedback cannot exceed 300 words.'),
+        ),
+      );
+      return;
+    }
+
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null || user.isAnonymous) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please log in to submit feedback.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      isSubmitting = true;
+    });
+
+    try {
+      final userDocument = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+
+      final name = (
+        userDocument.data()?['name'] ?? user.displayName ?? ''
+      ).toString().trim();
+
+      if (name.isEmpty) {
+        throw Exception('User name not found in profile.');
+      }
+
+      await FirebaseFirestore.instance
+          .collection('feedbacks')
+          .add({
+        'name': name,
+        'feedback': feedback,
+        'userId': user.uid,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      feedbackController.clear();
+
+      if (!mounted) return;
+
+      setState(() {
+        isSubmitting = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Feedback submitted successfully!'),
+          backgroundColor: accentColor,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        isSubmitting = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to submit feedback: $e'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,9 +130,7 @@ class HelpSupportScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(
-          color: primaryColor,
-        ),
+        iconTheme: const IconThemeData(color: primaryColor),
         title: const Text(
           'Help & Support',
           style: TextStyle(
@@ -31,53 +144,37 @@ class HelpSupportScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: primaryColor,
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.support_agent,
-                    color: Colors.white,
-                    size: 40,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'How can we help you?',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Find answers to common questions or contact our support team.',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
             const Text(
-              'Frequently Asked Questions',
+              'How can we help you?',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 23,
                 fontWeight: FontWeight.bold,
                 color: primaryColor,
               ),
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 6),
+
+            const Text(
+              'Find answers to common questions below.',
+              style: TextStyle(
+                color: secondaryTextColor,
+                fontSize: 14,
+              ),
+            ),
+
+            const SizedBox(height: 22),
+
+            const Text(
+              'Frequently Asked Questions',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: primaryColor,
+              ),
+            ),
+
+            const SizedBox(height: 10),
 
             faqTile(
               question: 'How can I create an account?',
@@ -88,152 +185,154 @@ class HelpSupportScreen extends StatelessWidget {
             faqTile(
               question: 'How can I place an order?',
               answer:
-                  'Browse the available products, add your items to the cart and proceed with your order.',
+                  'Browse products, add items to your cart and proceed with your order.',
             ),
 
             faqTile(
               question: 'How can I check my orders?',
               answer:
-                  'Open the menu and select My Orders to view your order information.',
+                  'Open the menu and select My Orders.',
             ),
 
             faqTile(
               question: 'Can I cancel my order?',
               answer:
-                  'For order cancellation, contact the campus support team.',
+                  'Contact the campus support team for order cancellation.',
             ),
 
             faqTile(
               question: 'What if I forget my password?',
               answer:
-                  'Contact the support team for assistance with your account.',
+                  'Go to your Profile page and press Forgot Password to reset your password.',
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 22),
 
             const Text(
               'Contact Support',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: primaryColor,
               ),
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
 
             Card(
               color: Colors.white,
-              elevation: 1,
-              child: ListTile(
-                leading: const Icon(
-                  Icons.email_outlined,
-                  color: primaryColor,
-                  size: 28,
-                ),
-                title: const Text(
-                  'Email Support',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                subtitle: const Text('support@campusconnect.com'),
-                onTap: () {},
-              ),
-            ),
-
-            Card(
-              color: Colors.white,
-              elevation: 1,
-              child: ListTile(
-                leading: const Icon(
-                  Icons.phone_outlined,
-                  color: primaryColor,
-                  size: 28,
-                ),
-                title: const Text(
-                  'Phone Support',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                subtitle: const Text('Contact campus support'),
-                onTap: () {},
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            const Text(
-              'Report a Problem',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: primaryColor,
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFFE2E8F0),
-                ),
-              ),
+              elevation: 0,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Having trouble with the app?',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
+                  ListTile(
+                    leading: const Icon(
+                      Icons.email_outlined,
+                      color: accentColor,
+                    ),
+                    title: const Text('Email Support'),
+                    subtitle: const Text(
+                      'support@campusconnect.com',
                     ),
                   ),
-
-                  const SizedBox(height: 12),
-
-                  const TextField(
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      hintText: 'Describe your problem...',
-                      filled: true,
-                      fillColor: Color(0xFFF8FAFC),
-                      border: OutlineInputBorder(),
+                  const Divider(height: 1),
+                  const ListTile(
+                    leading: Icon(
+                      Icons.phone_outlined,
+                      color: accentColor,
                     ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryColor,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 13,
-                        ),
-                      ),
-                      child: const Text('Submit Report'),
-                    ),
+                    title: Text('Phone Support'),
+                    subtitle: Text('Contact campus support'),
                   ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 22),
+
+            const Text(
+              'Submit Feedback',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: primaryColor,
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            Card(
+              color: Colors.white,
+              elevation: 0,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: feedbackController,
+                      maxLines: 4,
+                      onChanged: (_) {
+                        setState(() {});
+                      },
+                      decoration: const InputDecoration(
+                        hintText: 'Write your feedback...',
+                        filled: true,
+                        fillColor: Color(0xFFF4F4F5),
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        '$wordCount/300 words',
+                        style: const TextStyle(
+                          color: secondaryTextColor,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed:
+                            isSubmitting ? null : submitFeedback,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: accentColor,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 13,
+                          ),
+                        ),
+                        child: isSubmitting
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Submit Feedback'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 22),
 
             const Center(
               child: Text(
                 'CampusConnect v1.0.0',
                 style: TextStyle(
-                  color: Colors.blueGrey,
+                  color: secondaryTextColor,
                   fontSize: 12,
                 ),
               ),
@@ -252,16 +351,17 @@ class HelpSupportScreen extends StatelessWidget {
   }) {
     return Card(
       color: Colors.white,
-      elevation: 1,
-      margin: const EdgeInsets.only(bottom: 9),
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 8),
       child: ExpansionTile(
-        iconColor: primaryColor,
-        collapsedIconColor: primaryColor,
+        iconColor: accentColor,
+        collapsedIconColor: secondaryTextColor,
         title: Text(
           question,
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
+            color: primaryColor,
           ),
         ),
         children: [
@@ -272,7 +372,7 @@ class HelpSupportScreen extends StatelessWidget {
               child: Text(
                 answer,
                 style: const TextStyle(
-                  color: Colors.blueGrey,
+                  color: secondaryTextColor,
                   fontSize: 13,
                 ),
               ),

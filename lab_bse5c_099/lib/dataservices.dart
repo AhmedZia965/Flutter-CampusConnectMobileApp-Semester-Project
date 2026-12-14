@@ -6,12 +6,15 @@ import 'Models/User.dart';
 class DataServices {
 
   // CREATE USER
-  Future<void> createUser(User user) async {
-    await FirebaseFirestore.instance
-        .collection('users')
-        .doc(user.uid)
-        .set(user.toMap());
-  }
+Future<void> createUser(User user) async {
+  await FirebaseFirestore.instance
+      .collection('users')
+      .doc(user.uid)
+      .set({
+    ...user.toMap(),
+    'createdAt': FieldValue.serverTimestamp(),
+  });
+}
 
   // READ USER
   Future<User?> getUser(String uid) async {

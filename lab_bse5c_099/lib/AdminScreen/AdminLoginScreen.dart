@@ -1,6 +1,5 @@
 
 import 'package:flutter/material.dart';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -15,20 +14,17 @@ class AdminLoginScreen extends StatefulWidget {
 }
 
 class _AdminLoginScreenState extends State<AdminLoginScreen> {
-  static const Color primaryColor = Color(0xFF172554);
-  static const Color accentColor = Color(0xFF6366F1);
-  static const Color backgroundColor = Color(0xFFF8FAFC);
-  static const Color lavenderColor = Color(0xFFEEF2FF);
-  static const Color secondaryTextColor = Color(0xFF64748B);
-  static const Color borderColor = Color(0xFFE2E8F0);
+  static const Color primaryColor = Color(0xFF18181B);
+  static const Color accentColor = Color(0xFF059669);
+  static const Color backgroundColor = Color(0xFFF4F4F5);
+  static const Color lightAccentColor = Color(0xFFECFDF5);
+  static const Color secondaryTextColor = Color(0xFF71717A);
+  static const Color borderColor = Color(0xFFE4E4E7);
 
   final _formKey = GlobalKey<FormState>();
 
-  final TextEditingController emailController =
-      TextEditingController();
-
-  final TextEditingController passwordController =
-      TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
 
   bool isLoading = false;
   bool isPasswordVisible = false;
@@ -43,7 +39,6 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     });
 
     try {
-      // Firebase Authentication
       UserCredential userCredential =
           await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: emailController.text.trim(),
@@ -54,7 +49,6 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
       debugPrint('AUTH UID: $uid');
 
-      // Check admin role in admins collection
       DocumentSnapshot adminDoc = await FirebaseFirestore.instance
           .collection('admins')
           .doc(uid)
@@ -140,8 +134,10 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: backgroundColor,
       appBar: AppBar(
         backgroundColor: primaryColor,
+        elevation: 0,
         iconTheme: const IconThemeData(
           color: Colors.white,
         ),
@@ -153,7 +149,6 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
           ),
         ),
       ),
-      backgroundColor: backgroundColor,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -167,18 +162,17 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   children: [
                     const SizedBox(height: 30),
 
-                    // ADMIN ICON
                     Container(
                       height: 100,
                       width: 100,
                       decoration: const BoxDecoration(
-                        color: lavenderColor,
+                        color: lightAccentColor,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.admin_panel_settings,
                         size: 55,
-                        color: primaryColor,
+                        color: accentColor,
                       ),
                     ),
 
@@ -198,7 +192,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     const Text(
                       'Welcome back, Administrator!',
                       style: TextStyle(
-                        fontSize: 17,
+                        fontSize: 16,
                         color: secondaryTextColor,
                       ),
                     ),
@@ -229,7 +223,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         ),
                         prefixIcon: const Icon(
                           Icons.mail_outline,
-                          color: primaryColor,
+                          color: accentColor,
                         ),
                         filled: true,
                         fillColor: Colors.white,
@@ -275,7 +269,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         ),
                         prefixIcon: const Icon(
                           Icons.lock_outline,
-                          color: primaryColor,
+                          color: accentColor,
                         ),
                         suffixIcon: IconButton(
                           onPressed: () {

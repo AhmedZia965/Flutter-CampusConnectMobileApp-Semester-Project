@@ -27,6 +27,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final DataServices dataServices = DataServices();
 
+  static const Color primaryColor = Color(0xFF18181B);
+  static const Color accentColor = Color(0xFF059669);
+  static const Color backgroundColor = Color(0xFFF4F4F5);
+  static const Color textColor = Color(0xFF27272A);
+  static const Color secondaryColor = Color(0xFF71717A);
+  static const Color cardColor = Color(0xFFFFFFFF);
+
   String searchQuery = '';
   String selectedCategory = 'All';
   String studentName = 'Student';
@@ -251,10 +258,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: backgroundColor,
 
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: cardColor,
         elevation: 0,
         scrolledUnderElevation: 0,
 
@@ -263,7 +270,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Icon(
               Icons.school,
-              color: Color(0xFF203F89),
+              color: primaryColor,
               size: 30,
             ),
             SizedBox(width: 8),
@@ -272,7 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 'CampusConnect',
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: Color(0xFF203F89),
+                  color: primaryColor,
                   fontWeight: FontWeight.bold,
                   fontSize: 20,
                 ),
@@ -291,7 +298,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 const Icon(
                   Icons.shopping_cart,
-                  color: Color(0xFF203F89),
+                  color: primaryColor,
                   size: 28,
                 ),
                 if (cartItems.isNotEmpty)
@@ -300,7 +307,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     top: -7,
                     child: CircleAvatar(
                       radius: 9,
-                      backgroundColor: Colors.red,
+                      backgroundColor: accentColor,
                       child: Text(
                         '${cartItems.length}',
                         style: const TextStyle(
@@ -322,7 +329,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const Text(
                 'Login',
                 style: TextStyle(
-                  color: Color(0xFF203F89),
+                  color: primaryColor,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -332,7 +339,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF203F89),
+                  backgroundColor: accentColor,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   shape: RoundedRectangleBorder(
@@ -349,7 +356,7 @@ class _HomeScreenState extends State<HomeScreen> {
             tooltip: 'More options',
             icon: const Icon(
               Icons.menu,
-              color: Color(0xFF203F89),
+              color: primaryColor,
               size: 27,
             ),
             onSelected: (value) {
@@ -453,7 +460,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF203F89),
+                    color: primaryColor,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Column(
@@ -480,7 +487,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Icon(
                             Icons.shopping_bag_outlined,
-                            color: Colors.white,
+                            color: Color(0xFF34D399),
                           ),
                           SizedBox(width: 8),
                           Expanded(
@@ -512,7 +519,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     hintText: 'Search food, stationery...',
                     prefixIcon: const Icon(
                       Icons.search,
-                      color: Color(0xFF203F89),
+                      color: accentColor,
                     ),
                     suffixIcon: searchQuery.isNotEmpty
                         ? IconButton(
@@ -526,23 +533,23 @@ class _HomeScreenState extends State<HomeScreen> {
                           )
                         : null,
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFF),
+                    fillColor: cardColor,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: const BorderSide(
-                        color: Color(0xFFDCE5F5),
+                        color: Color(0xFFE4E4E7),
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: const BorderSide(
-                        color: Color(0xFFDCE5F5),
+                        color: Color(0xFFE4E4E7),
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: const BorderSide(
-                        color: Color(0xFF203F89),
+                        color: accentColor,
                         width: 1.5,
                       ),
                     ),
@@ -556,7 +563,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 21,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF203F89),
+                    color: primaryColor,
                   ),
                 ),
 
@@ -588,15 +595,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: 58,
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? const Color(0xFF203F89)
-                                    : const Color(0xFFE8F0FF),
+                                    ? accentColor
+                                    : const Color(0xFFD1FAE5),
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Icon(
                                 icon,
                                 color: isSelected
                                     ? Colors.white
-                                    : const Color(0xFF203F89),
+                                    : accentColor,
                                 size: 29,
                               ),
                             ),
@@ -610,8 +617,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ? FontWeight.bold
                                     : FontWeight.normal,
                                 color: isSelected
-                                    ? const Color(0xFF203F89)
-                                    : Colors.black87,
+                                    ? accentColor
+                                    : textColor,
                               ),
                             ),
                           ],
@@ -631,7 +638,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF203F89),
+                        color: primaryColor,
                       ),
                     ),
 
@@ -644,7 +651,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
                           saveCategoryPreference('All');
                         },
-                        child: const Text('View All'),
+                        child: const Text(
+                          'View All',
+                          style: TextStyle(color: accentColor),
+                        ),
                       ),
                   ],
                 ),
@@ -656,7 +666,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.all(30),
-                      child: CircularProgressIndicator(),
+                      child: CircularProgressIndicator(
+                        color: accentColor,
+                      ),
                     ),
                   )
 
@@ -668,7 +680,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         const Text('Unable to load products'),
                         TextButton(
                           onPressed: loadProducts,
-                          child: const Text('Retry'),
+                          child: const Text(
+                            'Retry',
+                            style: TextStyle(color: accentColor),
+                          ),
                         ),
                       ],
                     ),
@@ -683,14 +698,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         Icon(
                           Icons.search_off,
                           size: 55,
-                          color: Colors.blueGrey,
+                          color: secondaryColor,
                         ),
                         SizedBox(height: 12),
                         Text(
                           'No products found',
                           style: TextStyle(
                             fontSize: 16,
-                            color: Colors.blueGrey,
+                            color: secondaryColor,
                           ),
                         ),
                       ],
@@ -742,13 +757,13 @@ class _HomeScreenState extends State<HomeScreen> {
     required VoidCallback onAdd,
   }) {
     return Card(
-      color: Colors.white,
+      color: cardColor,
       elevation: 2,
       shadowColor: Colors.black12,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Color(0xFFF0F2F8)),
+        side: const BorderSide(color: Color(0xFFE4E4E7)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(10),
@@ -759,25 +774,39 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F0FF),
+                  color: backgroundColor,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(8),
-                    child: Image.asset(
-                      product.image,
-                      fit: BoxFit.contain,
-                      width: double.infinity,
-                      height: double.infinity,
-                      errorBuilder: (context, error, stackTrace) {
-                        return const Icon(
-                          Icons.image_not_supported,
-                          size: 45,
-                          color: Colors.blueGrey,
-                        );
-                      },
-                    ),
+                    child: product.image.startsWith('http')
+                        ? Image.network(
+                            product.image,
+                            fit: BoxFit.contain,
+                            width: double.infinity,
+                            height: double.infinity,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(
+                                Icons.image_not_supported,
+                                size: 45,
+                                color: secondaryColor,
+                              );
+                            },
+                          )
+                        : Image.asset(
+                            product.image,
+                            fit: BoxFit.contain,
+                            width: double.infinity,
+                            height: double.infinity,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(
+                                Icons.image_not_supported,
+                                size: 45,
+                                color: secondaryColor,
+                              );
+                            },
+                          ),
                   ),
                 ),
               ),
@@ -792,7 +821,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF202A44),
+                color: textColor,
               ),
             ),
 
@@ -802,7 +831,7 @@ class _HomeScreenState extends State<HomeScreen> {
               product.category,
               style: const TextStyle(
                 fontSize: 11,
-                color: Colors.blueGrey,
+                color: secondaryColor,
               ),
             ),
 
@@ -817,7 +846,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 13,
-                      color: Color(0xFF203F89),
+                      color: accentColor,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -830,7 +859,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: EdgeInsets.all(3),
                     child: Icon(
                       Icons.add_circle,
-                      color: Color(0xFF203F89),
+                      color: accentColor,
                       size: 27,
                     ),
                   ),

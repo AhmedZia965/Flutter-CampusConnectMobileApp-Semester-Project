@@ -15,6 +15,13 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
+  static const Color primaryColor = Color(0xFF18181B);
+  static const Color accentColor = Color(0xFF059669);
+  static const Color backgroundColor = Color(0xFFF4F4F5);
+  static const Color textColor = Color(0xFF27272A);
+  static const Color secondaryColor = Color(0xFF71717A);
+  static const Color cardColor = Color(0xFFFFFFFF);
+
   int getPrice(String? price) {
     if (price == null) return 0;
 
@@ -76,14 +83,59 @@ class _CartScreenState extends State<CartScreen> {
     });
   }
 
+  // Display Firebase Storage URLs or local asset images.
+  Widget buildProductImage(String image) {
+    if (image.isEmpty) {
+      return const Icon(
+        Icons.fastfood,
+        size: 35,
+        color: secondaryColor,
+      );
+    }
+
+    if (image.startsWith('http')) {
+      return Image.network(
+        image,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return const Icon(
+            Icons.image_not_supported_outlined,
+            size: 35,
+            color: secondaryColor,
+          );
+        },
+      );
+    }
+
+    return Image.asset(
+      image,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return const Icon(
+          Icons.image_not_supported_outlined,
+          size: 35,
+          color: secondaryColor,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: backgroundColor,
+
       appBar: AppBar(
-        title: const Text('My Cart'),
-        backgroundColor: const Color(0xFF203F89),
+        title: const Text(
+          'My Cart',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: primaryColor,
         foregroundColor: Colors.white,
         centerTitle: true,
+        elevation: 0,
       ),
 
       body: widget.cartItems.isEmpty
@@ -94,7 +146,7 @@ class _CartScreenState extends State<CartScreen> {
                   Icon(
                     Icons.shopping_cart_outlined,
                     size: 80,
-                    color: Colors.grey,
+                    color: secondaryColor,
                   ),
                   SizedBox(height: 15),
                   Text(
@@ -102,6 +154,7 @@ class _CartScreenState extends State<CartScreen> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
+                      color: textColor,
                     ),
                   ),
                 ],
@@ -111,6 +164,7 @@ class _CartScreenState extends State<CartScreen> {
               children: [
                 Expanded(
                   child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     itemCount: uniqueItems.length,
                     itemBuilder: (context, index) {
                       Map<String, String> product =
@@ -123,9 +177,18 @@ class _CartScreenState extends State<CartScreen> {
                       int quantity = getQuantity(name);
 
                       return Card(
+                        color: cardColor,
+                        elevation: 1,
+                        shadowColor: Colors.black12,
                         margin: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 8,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: const BorderSide(
+                            color: Color(0xFFE4E4E7),
+                          ),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(12),
@@ -135,23 +198,11 @@ class _CartScreenState extends State<CartScreen> {
                                 width: 75,
                                 height: 75,
                                 decoration: BoxDecoration(
-                                  borderRadius:
-                                      BorderRadius.circular(10),
-                                  color: Colors.grey.shade200,
+                                  borderRadius: BorderRadius.circular(10),
+                                  color: backgroundColor,
                                 ),
-                                child: image.isNotEmpty
-                                    ? ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(10),
-                                        child: Image.asset(
-                                          image,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      )
-                                    : const Icon(
-                                        Icons.fastfood,
-                                        size: 35,
-                                      ),
+                                clipBehavior: Clip.antiAlias,
+                                child: buildProductImage(image),
                               ),
 
                               const SizedBox(width: 12),
@@ -166,6 +217,7 @@ class _CartScreenState extends State<CartScreen> {
                                       style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
+                                        color: textColor,
                                       ),
                                     ),
 
@@ -175,7 +227,8 @@ class _CartScreenState extends State<CartScreen> {
                                       price,
                                       style: const TextStyle(
                                         fontSize: 14,
-                                        color: Color(0xFF203F89),
+                                        color: accentColor,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
 
@@ -189,6 +242,7 @@ class _CartScreenState extends State<CartScreen> {
                                           },
                                           icon: const Icon(
                                             Icons.remove_circle_outline,
+                                            color: accentColor,
                                           ),
                                         ),
 
@@ -197,6 +251,7 @@ class _CartScreenState extends State<CartScreen> {
                                           style: const TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.bold,
+                                            color: textColor,
                                           ),
                                         ),
 
@@ -206,6 +261,7 @@ class _CartScreenState extends State<CartScreen> {
                                           },
                                           icon: const Icon(
                                             Icons.add_circle_outline,
+                                            color: accentColor,
                                           ),
                                         ),
                                       ],
@@ -234,10 +290,10 @@ class _CartScreenState extends State<CartScreen> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cardColor,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey.withOpacity(0.2),
+                        color: Colors.black.withOpacity(0.08),
                         blurRadius: 5,
                         offset: const Offset(0, -2),
                       ),
@@ -254,6 +310,7 @@ class _CartScreenState extends State<CartScreen> {
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
+                              color: textColor,
                             ),
                           ),
 
@@ -262,7 +319,7 @@ class _CartScreenState extends State<CartScreen> {
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF203F89),
+                              color: accentColor,
                             ),
                           ),
                         ],
@@ -274,7 +331,7 @@ class _CartScreenState extends State<CartScreen> {
                         width: double.infinity,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF203F89),
+                            backgroundColor: accentColor,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
                               vertical: 15,
