@@ -1,3 +1,4 @@
+
 # Miscellaneous
 *.class
 *.log
@@ -46,3 +47,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Project ZIP backup
+lab_bse5c_099.zip
