@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'login.dart';
 import 'signup.dart';
 import 'Cart.dart';
@@ -48,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
     loadCategoryPreference();
   }
 
-  // Retrieve products from Firestore.
+  // READ: Retrieve products from Firestore.
   Future<void> loadProducts() async {
     try {
       setState(() {
@@ -129,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // Open cart.
-  void openCart() async {
+  Future<void> openCart() async {
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -200,268 +201,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Check whether a user is logged in.
-  bool get isUserLoggedIn {
-    return FirebaseAuth.instance.currentUser != null;
-  }
-
-  // Add or edit a product.
-  Future<void> showProductDialog({Product? product}) async {
-    if (!isUserLoggedIn) {
-      openLogin();
-      return;
-    }
-
-    final nameController =
-        TextEditingController(text: product?.name ?? '');
-
-    final priceController =
-        TextEditingController(text: product?.price ?? '');
-
-    final imageController =
-        TextEditingController(text: product?.image ?? '');
-
-    String category = product?.category ?? 'Food';
-
-    final formKey = GlobalKey<FormState>();
-
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: Text(
-                product == null ? 'Add Product' : 'Edit Product',
-              ),
-              content: SingleChildScrollView(
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextFormField(
-                        controller: nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Product Name',
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Enter product name';
-                          }
-                          return null;
-                        },
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      TextFormField(
-                        controller: priceController,
-                        decoration: const InputDecoration(
-                          labelText: 'Product Price',
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Enter product price';
-                          }
-                          return null;
-                        },
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      TextFormField(
-                        controller: imageController,
-                        decoration: const InputDecoration(
-                          labelText: 'Image Asset Path',
-                          hintText: 'assets/images/product.png',
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Enter image asset path';
-                          }
-                          return null;
-                        },
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      DropdownButtonFormField<String>(
-                        value: category,
-                        decoration: const InputDecoration(
-                          labelText: 'Category',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'Food',
-                            child: Text('Food'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Stationery',
-                            child: Text('Stationery'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Drinks',
-                            child: Text('Drinks'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Other',
-                            child: Text('Other'),
-                          ),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            setDialogState(() {
-                              category = value;
-                            });
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(dialogContext, false);
-                  },
-                  child: const Text('Cancel'),
-                ),
-
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF203F89),
-                    foregroundColor: Colors.white,
-                  ),
-                  onPressed: () {
-                    if (formKey.currentState!.validate()) {
-                      Navigator.pop(dialogContext, true);
-                    }
-                  },
-                  child: Text(
-                    product == null ? 'Add' : 'Update',
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-
-    if (result == true) {
-      try {
-        final newProduct = Product(
-          id: product?.id ??
-              DateTime.now().millisecondsSinceEpoch.toString(),
-          name: nameController.text.trim(),
-          price: priceController.text.trim(),
-          image: imageController.text.trim(),
-          category: category,
-        );
-
-        if (product == null) {
-          await dataServices.addProduct(newProduct);
-        } else {
-          await dataServices.updateProduct(newProduct);
-        }
-
-        await loadProducts();
-
-        if (!mounted) return;
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              product == null
-                  ? 'Product added successfully'
-                  : 'Product updated successfully',
-            ),
-          ),
-        );
-      } catch (error) {
-        if (!mounted) return;
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Operation failed: $error'),
-          ),
-        );
-      }
-    }
-
-    nameController.dispose();
-    priceController.dispose();
-    imageController.dispose();
-  }
-
-  // Delete product.
-  Future<void> deleteProduct(Product product) async {
-    if (!isUserLoggedIn) {
-      openLogin();
-      return;
-    }
-
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Delete Product'),
-          content: Text(
-            'Are you sure you want to delete ${product.name}?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, false);
-              },
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () {
-                Navigator.pop(dialogContext, true);
-              },
-              child: const Text('Delete'),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (confirm == true) {
-      try {
-        await dataServices.deleteProduct(product.id);
-
-        await loadProducts();
-
-        if (!mounted) return;
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Product deleted successfully'),
-          ),
-        );
-      } catch (error) {
-        if (!mounted) return;
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Delete failed: $error'),
-          ),
-        );
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -496,19 +235,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
 
         actions: [
-          // Product management button for logged-in users.
-          if (isUserLoggedIn)
-            IconButton(
-              onPressed: () {
-                showProductDialog();
-              },
-              tooltip: 'Add Product',
-              icon: const Icon(
-                Icons.add_box_outlined,
-                color: Color(0xFF203F89),
-              ),
-            ),
-
           // Shopping cart.
           IconButton(
             onPressed: openCart,
@@ -790,7 +516,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: categories.map((category) {
                     final String name = category['name'] as String;
                     final IconData icon = category['icon'] as IconData;
-                    final bool isSelected = selectedCategory == name;
+                    final bool isSelected =
+                        selectedCategory == name;
 
                     return Expanded(
                       child: GestureDetector(
@@ -874,6 +601,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 const SizedBox(height: 15),
 
+                // Loading products.
                 if (isLoadingProducts)
                   const Center(
                     child: Padding(
@@ -881,6 +609,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: CircularProgressIndicator(),
                     ),
                   )
+
+                // Error loading products.
                 else if (productsError != null)
                   Center(
                     child: Column(
@@ -893,6 +623,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   )
+
+                // No products found.
                 else if (filteredProducts.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 40),
@@ -914,6 +646,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   )
+
+                // Display products.
                 else
                   GridView.builder(
                     shrinkWrap: true,
@@ -952,7 +686,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Product card.
+  // Product card: display product and add it to cart.
   Widget productCard({
     required Product product,
     required VoidCallback onAdd,
@@ -1053,42 +787,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-
-            // Edit and Delete buttons for logged-in users.
-            if (isUserLoggedIn) ...[
-              const Divider(height: 12),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      showProductDialog(product: product);
-                    },
-                    tooltip: 'Edit Product',
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(
-                      Icons.edit,
-                      color: Color(0xFF203F89),
-                      size: 20,
-                    ),
-                  ),
-
-                  IconButton(
-                    onPressed: () {
-                      deleteProduct(product);
-                    },
-                    tooltip: 'Delete Product',
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      color: Colors.red,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
-            ],
           ],
         ),
       ),

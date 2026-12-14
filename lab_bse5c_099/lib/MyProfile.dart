@@ -1,5 +1,9 @@
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import 'dataservices.dart';
+import 'login.dart';
 
 class MyProfileScreen extends StatefulWidget {
   final Map<String, dynamic> userData;
@@ -17,28 +21,194 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   static const Color primaryColor = Color(0xFF203F89);
   static const Color backgroundColor = Color(0xFFF8FAFC);
 
+  final DataServices dataServices = DataServices();
+
   final _formKey = GlobalKey<FormState>();
 
+  late TextEditingController nameController;
+  late TextEditingController dobController;
+
   String selectedSemester = '1';
+
+  bool isLoading = false;
+
+  // FIELD EDITING STATES
+  bool isNameEditing = false;
+  bool isSemesterEditing = false;
+  bool isDobEditing = false;
+
+  // ORIGINAL VALUES
+  late String originalName;
+  late String originalDob;
+  late String originalSemester;
+
+  // CHECK WHETHER ANY FIELD HAS CHANGED
+  bool get hasChanges {
+    return nameController.text.trim() != originalName ||
+        dobController.text.trim() != originalDob ||
+        selectedSemester != originalSemester;
+  }
 
   @override
   void initState() {
     super.initState();
 
+    nameController = TextEditingController(
+      text: widget.userData['name']?.toString() ?? '',
+    );
+
+    dobController = TextEditingController(
+      text: widget.userData['dob']?.toString() ?? '',
+    );
+
     selectedSemester =
         widget.userData['semester']?.toString() ?? '1';
+
+    // SAVE ORIGINAL VALUES
+    originalName = nameController.text.trim();
+    originalDob = dobController.text.trim();
+    originalSemester = selectedSemester;
+
+    // LISTEN FOR NAME AND DOB CHANGES
+    nameController.addListener(() {
+      if (mounted) {
+        setState(() {});
+      }
+    });
+
+    dobController.addListener(() {
+      if (mounted) {
+        setState(() {});
+      }
+    });
   }
 
-  void saveProfile() {
-    if (_formKey.currentState!.validate()) {
-      // All fields are valid.
+  @override
+  void dispose() {
+    nameController.dispose();
+    dobController.dispose();
+    super.dispose();
+  }
+
+  // UPDATE PROFILE IN FIRESTORE
+  Future<void> saveProfile() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    User? user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      return;
+    }
+
+    try {
+      setState(() {
+        isLoading = true;
+      });
+
+      await dataServices.updateUser(
+        user.uid,
+        {
+          'name': nameController.text.trim(),
+          'dob': dobController.text.trim(),
+          'semester': selectedSemester,
+        },
+      );
+
+      // UPDATE LOCAL USER DATA
+      widget.userData['name'] = nameController.text.trim();
+      widget.userData['dob'] = dobController.text.trim();
+      widget.userData['semester'] = selectedSemester;
+
+      // RESET ORIGINAL VALUES AFTER SUCCESSFUL UPDATE
+      originalName = nameController.text.trim();
+      originalDob = dobController.text.trim();
+      originalSemester = selectedSemester;
+
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Profile updated successfully'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to update profile: $error'),
+        ),
+      );
     }
   }
 
-  InputDecoration inputDecoration(IconData icon, {String? hint}) {
+  // LOGOUT
+  Future<void> logout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Logout'),
+          content: const Text(
+            'Are you sure you want to logout?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Logout'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm == true) {
+      await FirebaseAuth.instance.signOut();
+
+      if (!mounted) return;
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const LoginScreen(),
+        ),
+        (route) => false,
+      );
+    }
+  }
+
+  // INPUT DECORATION
+  InputDecoration inputDecoration(
+    IconData icon, {
+    String? hint,
+    Widget? suffixIcon,
+  }) {
     return InputDecoration(
       hintText: hint,
       prefixIcon: Icon(icon, color: primaryColor),
+      suffixIcon: suffixIcon,
       filled: true,
       fillColor: const Color(0xFFF8FAFC),
       contentPadding: const EdgeInsets.symmetric(
@@ -47,11 +217,15 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        borderSide: const BorderSide(
+          color: Color(0xFFE2E8F0),
+        ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        borderSide: const BorderSide(
+          color: Color(0xFFE2E8F0),
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -63,6 +237,24 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     );
   }
 
+  // SMALL EDIT BUTTON
+  Widget editButton({
+    required bool isEditing,
+    required VoidCallback onPressed,
+  }) {
+    return IconButton(
+      visualDensity: VisualDensity.compact,
+      iconSize: 20,
+      tooltip: isEditing ? 'Finish editing' : 'Edit',
+      icon: Icon(
+        isEditing ? Icons.check : Icons.edit,
+        color: primaryColor,
+      ),
+      onPressed: onPressed,
+    );
+  }
+
+  // FIELD LABEL
   Widget fieldLabel(String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -86,7 +278,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        iconTheme: const IconThemeData(color: primaryColor),
+        iconTheme: const IconThemeData(
+          color: primaryColor,
+        ),
         title: const Text(
           'My Profile',
           style: TextStyle(
@@ -181,22 +375,40 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
                       const SizedBox(height: 22),
 
+                      // FULL NAME
                       fieldLabel('Full Name'),
 
                       TextFormField(
-                        initialValue: widget.userData['name'] ?? '',
-                        readOnly: true,
+                        controller: nameController,
+                        readOnly: !isNameEditing,
                         decoration: inputDecoration(
                           Icons.person_outline,
+                          suffixIcon: editButton(
+                            isEditing: isNameEditing,
+                            onPressed: () {
+                              setState(() {
+                                isNameEditing = !isNameEditing;
+                              });
+                            },
+                          ),
                         ),
+                        validator: (value) {
+                          if (value == null ||
+                              value.trim().isEmpty) {
+                            return 'Enter your name';
+                          }
+                          return null;
+                        },
                       ),
 
                       const SizedBox(height: 18),
 
+                      // EMAIL
                       fieldLabel('Email Address'),
 
                       TextFormField(
-                        initialValue: widget.userData['email'] ?? '',
+                        initialValue:
+                            widget.userData['email']?.toString() ?? '',
                         readOnly: true,
                         keyboardType: TextInputType.emailAddress,
                         decoration: inputDecoration(
@@ -206,10 +418,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
                       const SizedBox(height: 18),
 
+                      // PHONE
                       fieldLabel('Phone Number'),
 
                       TextFormField(
-                        initialValue: widget.userData['phone'] ?? '',
+                        initialValue:
+                            widget.userData['phone']?.toString() ?? '',
                         readOnly: true,
                         keyboardType: TextInputType.phone,
                         decoration: inputDecoration(
@@ -235,34 +449,70 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
                       const SizedBox(height: 10),
 
+                      // SEMESTER
                       fieldLabel('Semester'),
 
                       DropdownButtonFormField<String>(
-                        initialValue: selectedSemester,
+                        value: selectedSemester,
                         decoration: inputDecoration(
                           Icons.school_outlined,
+                          suffixIcon: editButton(
+                            isEditing: isSemesterEditing,
+                            onPressed: () {
+                              setState(() {
+                                isSemesterEditing =
+                                    !isSemesterEditing;
+                              });
+                            },
+                          ),
                         ),
                         items: List.generate(
                           8,
                           (index) => DropdownMenuItem(
                             value: '${index + 1}',
-                            child: Text('Semester ${index + 1}'),
+                            child: Text(
+                              'Semester ${index + 1}',
+                            ),
                           ),
                         ),
-                        onChanged: null,
+                        onChanged: isSemesterEditing
+                            ? (value) {
+                                if (value != null) {
+                                  setState(() {
+                                    selectedSemester = value;
+                                  });
+                                }
+                              }
+                            : null,
                       ),
 
                       const SizedBox(height: 18),
 
+                      // DATE OF BIRTH
                       fieldLabel('Date of Birth'),
 
                       TextFormField(
-                        initialValue: widget.userData['dob'] ?? '',
-                        readOnly: true,
+                        controller: dobController,
+                        readOnly: !isDobEditing,
                         decoration: inputDecoration(
                           Icons.calendar_month_outlined,
                           hint: 'Date of Birth',
+                          suffixIcon: editButton(
+                            isEditing: isDobEditing,
+                            onPressed: () {
+                              setState(() {
+                                isDobEditing = !isDobEditing;
+                              });
+                            },
+                          ),
                         ),
+                        validator: (value) {
+                          if (value == null ||
+                              value.trim().isEmpty) {
+                            return 'Enter your date of birth';
+                          }
+                          return null;
+                        },
                       ),
                     ],
                   ),
@@ -270,24 +520,66 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
                 const SizedBox(height: 25),
 
+                // UPDATE PROFILE BUTTON
                 SizedBox(
                   width: double.infinity,
                   height: 54,
                   child: ElevatedButton(
-                    onPressed: saveProfile,
+                    onPressed: (isLoading || !hasChanges)
+                        ? null
+                        : saveProfile,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryColor,
+                      disabledBackgroundColor: Colors.grey.shade300,
                       foregroundColor: Colors.white,
+                      disabledForegroundColor: Colors.grey.shade600,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
-                      'Save Profile',
+                    child: isLoading
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Text(
+                            'Update Profile',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                  ),
+                ),
+
+                const SizedBox(height: 15),
+
+                // LOGOUT BUTTON
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: OutlinedButton.icon(
+                    onPressed: logout,
+                    icon: const Icon(Icons.logout),
+                    label: const Text(
+                      'Logout',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red,
+                      side: const BorderSide(
+                        color: Colors.red,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),

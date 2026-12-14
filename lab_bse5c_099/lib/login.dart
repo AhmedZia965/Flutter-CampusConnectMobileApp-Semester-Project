@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'signup.dart';
 import 'dataservices.dart';
 import 'HomeScreen.dart';
+import 'AdminScreen/AdminLoginScreen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -367,6 +368,29 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                       ],
+                    ),
+
+                    const SizedBox(height: 5),
+
+                    // ADMIN LOGIN BUTTON
+                    TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const AdminLoginScreen(),
+                          ),
+                        );
+                      },
+                      child: const Text(
+                        'Admin Login',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.red,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
 
                     const SizedBox(height: 20),

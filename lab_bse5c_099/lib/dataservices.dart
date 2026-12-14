@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'Models/Product.dart';
 
 class DataServices {
+
   // CREATE USER
   Future<void> createUser({
     required String uid,
@@ -36,6 +37,17 @@ class DataServices {
     }
 
     return null;
+  }
+
+  // UPDATE USER
+  Future<void> updateUser(
+    String uid,
+    Map<String, dynamic> updatedData,
+  ) async {
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .update(updatedData);
   }
 
   // CREATE PRODUCT
