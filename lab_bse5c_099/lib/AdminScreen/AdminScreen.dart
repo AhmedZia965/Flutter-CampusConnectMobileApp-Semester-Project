@@ -1,7 +1,10 @@
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
 import '../dataservices.dart';
 import '../Models/Product.dart';
+import 'AdminLoginScreen.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({super.key});
@@ -24,21 +27,26 @@ class _AdminScreenState extends State<AdminScreen> {
     loadProducts();
   }
 
-  // READ PRODUCTS
+  // ==================== READ ====================
+
+  Future<void> readProducts() async {
+    final loadedProducts = await dataServices.getProducts();
+
+    if (!mounted) return;
+
+    setState(() {
+      products = loadedProducts;
+      isLoading = false;
+    });
+  }
+
   Future<void> loadProducts() async {
     try {
       setState(() {
         isLoading = true;
       });
 
-      final loadedProducts = await dataServices.getProducts();
-
-      if (!mounted) return;
-
-      setState(() {
-        products = loadedProducts;
-        isLoading = false;
-      });
+      await readProducts();
     } catch (error) {
       if (!mounted) return;
 
@@ -52,7 +60,20 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
-  // ADD / UPDATE PRODUCT
+  // ==================== CREATE ====================
+
+  Future<void> createProduct(Product newProduct) async {
+    await dataServices.addProduct(newProduct);
+  }
+
+  // ==================== UPDATE ====================
+
+  Future<void> updateProduct(Product updatedProduct) async {
+    await dataServices.updateProduct(updatedProduct);
+  }
+
+  // ==================== ADD / EDIT FORM ====================
+
   Future<void> showProductDialog({Product? product}) async {
     final nameController =
         TextEditingController(text: product?.name ?? '');
@@ -212,11 +233,9 @@ class _AdminScreenState extends State<AdminScreen> {
         );
 
         if (product == null) {
-          // CREATE
-          await dataServices.addProduct(newProduct);
+          await createProduct(newProduct);
         } else {
-          // UPDATE
-          await dataServices.updateProduct(newProduct);
+          await updateProduct(newProduct);
         }
 
         await loadProducts();
@@ -246,7 +265,12 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
-  // DELETE PRODUCT
+  // ==================== DELETE ====================
+
+  Future<void> removeProduct(String id) async {
+    await dataServices.deleteProduct(id);
+  }
+
   Future<void> deleteProduct(Product product) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -280,7 +304,7 @@ class _AdminScreenState extends State<AdminScreen> {
 
     if (confirm == true) {
       try {
-        await dataServices.deleteProduct(product.id);
+        await removeProduct(product.id);
 
         await loadProducts();
 
@@ -301,7 +325,66 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
-  // ADMIN SCREEN UI
+  // ==================== LOGOUT ====================
+
+  Future<void> logout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Logout'),
+          content: const Text(
+            'Are you sure you want to logout?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Logout'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm == true) {
+      try {
+        await FirebaseAuth.instance.signOut();
+
+        if (!mounted) return;
+
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const AdminLoginScreen(),
+          ),
+          (route) => false,
+        );
+      } catch (error) {
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Logout failed: $error'),
+          ),
+        );
+      }
+    }
+  }
+
+  // ==================== ADMIN SCREEN UI ====================
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -331,6 +414,12 @@ class _AdminScreenState extends State<AdminScreen> {
             onPressed: loadProducts,
             icon: const Icon(Icons.refresh),
             tooltip: 'Refresh Products',
+          ),
+
+          IconButton(
+            onPressed: logout,
+            icon: const Icon(Icons.logout),
+            tooltip: 'Logout',
           ),
         ],
       ),

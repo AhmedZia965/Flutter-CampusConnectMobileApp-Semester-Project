@@ -1,8 +1,12 @@
 
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+
+import 'package:firebase_auth/firebase_auth.dart'
+    show FirebaseAuth, UserCredential, FirebaseAuthException;
+
 import 'dataservices.dart';
 import 'HomeScreen.dart';
+import 'Models/User.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -94,8 +98,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       // Get the user's unique ID.
       String userId = userCredential.user!.uid;
 
-      // Save profile information in Firestore.
-      await dataServices.createUser(
+      // Create User object.
+      User newUser = User(
         uid: userId,
         name: nameController.text.trim(),
         email: emailController.text.trim(),
@@ -103,6 +107,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         dob: dobController.text.trim(),
         semester: selectedSemester,
       );
+
+      // Save User object in Firestore.
+      await dataServices.createUser(newUser);
 
       if (!mounted) return;
 

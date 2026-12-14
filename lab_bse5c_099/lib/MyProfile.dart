@@ -1,12 +1,13 @@
 
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' as auth;
 
 import 'dataservices.dart';
 import 'login.dart';
+import 'Models/User.dart';
 
 class MyProfileScreen extends StatefulWidget {
-  final Map<String, dynamic> userData;
+  final User userData;
 
   const MyProfileScreen({
     super.key,
@@ -54,15 +55,16 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     super.initState();
 
     nameController = TextEditingController(
-      text: widget.userData['name']?.toString() ?? '',
+      text: widget.userData.name,
     );
 
     dobController = TextEditingController(
-      text: widget.userData['dob']?.toString() ?? '',
+      text: widget.userData.dob,
     );
 
-    selectedSemester =
-        widget.userData['semester']?.toString() ?? '1';
+    selectedSemester = widget.userData.semester.isEmpty
+        ? '1'
+        : widget.userData.semester;
 
     // SAVE ORIGINAL VALUES
     originalName = nameController.text.trim();
@@ -96,7 +98,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       return;
     }
 
-    User? user = FirebaseAuth.instance.currentUser;
+    auth.User? user = auth.FirebaseAuth.instance.currentUser;
 
     if (user == null) {
       return;
@@ -107,19 +109,18 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         isLoading = true;
       });
 
-      await dataServices.updateUser(
-        user.uid,
-        {
-          'name': nameController.text.trim(),
-          'dob': dobController.text.trim(),
-          'semester': selectedSemester,
-        },
+      // CREATE UPDATED USER OBJECT
+      User updatedUser = User(
+        uid: user.uid,
+        name: nameController.text.trim(),
+        email: widget.userData.email,
+        phone: widget.userData.phone,
+        dob: dobController.text.trim(),
+        semester: selectedSemester,
       );
 
-      // UPDATE LOCAL USER DATA
-      widget.userData['name'] = nameController.text.trim();
-      widget.userData['dob'] = dobController.text.trim();
-      widget.userData['semester'] = selectedSemester;
+      // UPDATE USER IN FIRESTORE
+      await dataServices.updateUser(updatedUser);
 
       // RESET ORIGINAL VALUES AFTER SUCCESSFUL UPDATE
       originalName = nameController.text.trim();
@@ -185,17 +186,27 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     );
 
     if (confirm == true) {
-      await FirebaseAuth.instance.signOut();
+      try {
+        await auth.FirebaseAuth.instance.signOut();
 
-      if (!mounted) return;
+        if (!mounted) return;
 
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const LoginScreen(),
-        ),
-        (route) => false,
-      );
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const LoginScreen(),
+          ),
+          (route) => false,
+        );
+      } catch (error) {
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Logout failed: $error'),
+          ),
+        );
+      }
     }
   }
 
@@ -407,8 +418,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       fieldLabel('Email Address'),
 
                       TextFormField(
-                        initialValue:
-                            widget.userData['email']?.toString() ?? '',
+                        initialValue: widget.userData.email,
                         readOnly: true,
                         keyboardType: TextInputType.emailAddress,
                         decoration: inputDecoration(
@@ -422,8 +432,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       fieldLabel('Phone Number'),
 
                       TextFormField(
-                        initialValue:
-                            widget.userData['phone']?.toString() ?? '',
+                        initialValue: widget.userData.phone,
                         readOnly: true,
                         keyboardType: TextInputType.phone,
                         decoration: inputDecoration(

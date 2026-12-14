@@ -1,53 +1,41 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'Models/Product.dart';
+import 'Models/User.dart';
 
 class DataServices {
 
   // CREATE USER
-  Future<void> createUser({
-    required String uid,
-    required String name,
-    required String email,
-    required String phone,
-    required String dob,
-    required String semester,
-  }) async {
+  Future<void> createUser(User user) async {
     await FirebaseFirestore.instance
         .collection('users')
-        .doc(uid)
-        .set({
-      'name': name,
-      'email': email,
-      'phone': phone,
-      'dob': dob,
-      'semester': semester,
-    });
+        .doc(user.uid)
+        .set(user.toMap());
   }
 
   // READ USER
-  Future<Map<String, dynamic>?> getUser(String uid) async {
+  Future<User?> getUser(String uid) async {
     DocumentSnapshot document = await FirebaseFirestore.instance
         .collection('users')
         .doc(uid)
         .get();
 
     if (document.exists) {
-      return document.data() as Map<String, dynamic>;
+      return User.fromMap(
+        document.id,
+        document.data() as Map<String, dynamic>,
+      );
     }
 
     return null;
   }
 
   // UPDATE USER
-  Future<void> updateUser(
-    String uid,
-    Map<String, dynamic> updatedData,
-  ) async {
+  Future<void> updateUser(User user) async {
     await FirebaseFirestore.instance
         .collection('users')
-        .doc(uid)
-        .update(updatedData);
+        .doc(user.uid)
+        .update(user.toMap());
   }
 
   // CREATE PRODUCT

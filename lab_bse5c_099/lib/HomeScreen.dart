@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'login.dart';
@@ -12,6 +12,7 @@ import 'MyProfile.dart';
 import 'Api_Services/NewsScreen.dart';
 import 'dataservices.dart';
 import 'Models/Product.dart';
+import 'Models/User.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -28,6 +29,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String searchQuery = '';
   String selectedCategory = 'All';
+  String studentName = 'Student';
+
+  bool get isLoggedIn =>
+      auth.FirebaseAuth.instance.currentUser != null;
 
   List<Product> products = [];
   bool isLoadingProducts = true;
@@ -47,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     loadProducts();
     loadCategoryPreference();
+    loadUserName();
   }
 
   // READ: Retrieve products from Firestore.
@@ -72,6 +78,27 @@ class _HomeScreenState extends State<HomeScreen> {
         productsError = error.toString();
         isLoadingProducts = false;
       });
+    }
+  }
+
+  // Load logged-in user's name from Firestore.
+  Future<void> loadUserName() async {
+    auth.User? user = auth.FirebaseAuth.instance.currentUser;
+
+    if (user == null) return;
+
+    try {
+      User? userData = await dataServices.getUser(user.uid);
+
+      if (!mounted) return;
+
+      if (userData != null) {
+        setState(() {
+          studentName = userData.name;
+        });
+      }
+    } catch (error) {
+      debugPrint('Unable to load user name: $error');
     }
   }
 
@@ -165,29 +192,49 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Retrieve logged-in user's profile.
   Future<void> openProfile() async {
-    User? user = FirebaseAuth.instance.currentUser;
+    auth.User? user = auth.FirebaseAuth.instance.currentUser;
 
     if (user == null) {
       openLogin();
       return;
     }
 
-    Map<String, dynamic>? userData =
-        await dataServices.getUser(user.uid);
+    try {
+      debugPrint('Logged-in UID: ${user.uid}');
 
-    if (!mounted) return;
+      User? userData = await dataServices.getUser(user.uid);
 
-    if (userData != null) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => MyProfileScreen(
-            userData: userData,
+      if (!mounted) return;
+
+      if (userData != null) {
+        debugPrint('User name: ${userData.name}');
+        debugPrint('User email: ${userData.email}');
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => MyProfileScreen(
+              userData: userData,
+            ),
           ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('User profile not found in Firestore.'),
+          ),
+        );
+      }
+    } catch (error) {
+      debugPrint('Profile loading error: $error');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Unable to open profile: $error'),
         ),
       );
-    } else {
-      debugPrint('User profile not found in Firestore.');
     }
   }
 
@@ -268,32 +315,35 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          TextButton(
-            onPressed: openLogin,
-            child: const Text(
-              'Login',
-              style: TextStyle(
-                color: Color(0xFF203F89),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF203F89),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(9),
+          // Show Login and Sign Up only for guests.
+          if (!isLoggedIn) ...[
+            TextButton(
+              onPressed: openLogin,
+              child: const Text(
+                'Login',
+                style: TextStyle(
+                  color: Color(0xFF203F89),
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              onPressed: openSignUp,
-              child: const Text('Sign Up'),
             ),
-          ),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF203F89),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                ),
+                onPressed: openSignUp,
+                child: const Text('Sign Up'),
+              ),
+            ),
+          ],
 
           PopupMenuButton<String>(
             tooltip: 'More options',
@@ -406,27 +456,27 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: const Color(0xFF203F89),
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: const Column(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Hello, Student! 👋',
-                        style: TextStyle(
+                        'Hello, $studentName! 👋',
+                        style: const TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
                       ),
-                      SizedBox(height: 10),
-                      Text(
+                      const SizedBox(height: 10),
+                      const Text(
                         'Your campus essentials, all in one place.',
                         style: TextStyle(
                           fontSize: 15,
                           color: Colors.white70,
                         ),
                       ),
-                      SizedBox(height: 16),
-                      Row(
+                      const SizedBox(height: 16),
+                      const Row(
                         children: [
                           Icon(
                             Icons.shopping_bag_outlined,
@@ -686,7 +736,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Product card: display product and add it to cart.
+  // Product card: display product and add it to the cart.
   Widget productCard({
     required Product product,
     required VoidCallback onAdd,

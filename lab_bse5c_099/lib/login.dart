@@ -1,10 +1,17 @@
 
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+
+import 'package:firebase_auth/firebase_auth.dart'
+    show FirebaseAuth, UserCredential, FirebaseAuthException;
+
+import 'package:cloud_firestore/cloud_firestore.dart'
+    show FirebaseException;
+
 import 'signup.dart';
 import 'dataservices.dart';
 import 'HomeScreen.dart';
 import 'AdminScreen/AdminLoginScreen.dart';
+import 'Models/User.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -64,16 +71,15 @@ class _LoginScreenState extends State<LoginScreen> {
       String userId = userCredential.user!.uid;
 
       // Retrieve the user's profile from Firestore.
-      Map<String, dynamic>? userData =
-          await dataServices.getUser(userId);
+      User? userData = await dataServices.getUser(userId);
 
       if (!mounted) return;
 
       if (userData != null) {
-        debugPrint('Name: ${userData['name']}');
-        debugPrint('Email: ${userData['email']}');
-        debugPrint('Phone: ${userData['phone']}');
-        debugPrint('Date of Birth: ${userData['dob']}');
+        debugPrint('Name: ${userData.name}');
+        debugPrint('Email: ${userData.email}');
+        debugPrint('Phone: ${userData.phone}');
+        debugPrint('Date of Birth: ${userData.dob}');
 
         // Navigate to HomeScreen after successful login.
         Navigator.pushAndRemoveUntil(
@@ -388,6 +394,29 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.red,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 5),
+
+                    // CONTINUE AS GUEST BUTTON
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const HomeScreen(),
+                          ),
+                          (route) => false,
+                        );
+                      },
+                      child: const Text(
+                        'Continue as Guest',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: primaryColor,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
