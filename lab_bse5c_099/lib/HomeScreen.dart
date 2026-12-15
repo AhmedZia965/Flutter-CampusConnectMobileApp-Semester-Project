@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'login.dart';
-import 'signup.dart';
 import 'Cart.dart';
 import 'MyOrders.dart';
 import 'HelpSupport.dart';
@@ -35,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static const Color cardColor = Color(0xFFFFFFFF);
 
   String searchQuery = '';
-  String selectedCategory = 'All';
+  String selectedCategory = '';
   String studentName = 'Student';
 
   bool get isLoggedIn =>
@@ -109,18 +107,17 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // Load previously selected category.
+  // Start with no category selected.
   Future<void> loadCategoryPreference() async {
     final prefs = await SharedPreferences.getInstance();
-
-    final savedCategory =
-        prefs.getString('selectedCategory') ?? 'All';
 
     if (!mounted) return;
 
     setState(() {
-      selectedCategory = savedCategory;
+      selectedCategory = '';
     });
+
+    await prefs.remove('selectedCategory');
   }
 
   // Save selected category.
@@ -132,22 +129,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Search and category filtering.
   List<Product> get filteredProducts {
-    final filtered = products.where((product) {
+    if (selectedCategory.isEmpty) {
+      return [];
+    }
+
+    return products.where((product) {
       final matchesSearch = product.name
           .toLowerCase()
           .contains(searchQuery.toLowerCase());
 
-      final matchesCategory = selectedCategory == 'All' ||
+      final matchesCategory =
           product.category == selectedCategory;
 
       return matchesSearch && matchesCategory;
     }).toList();
-
-    if (selectedCategory == 'All' && searchQuery.isEmpty) {
-      return filtered.take(10).toList();
-    }
-
-    return filtered;
   }
 
   @override
@@ -179,30 +174,11 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void openLogin() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const LoginScreen(),
-      ),
-    );
-  }
-
-  void openSignUp() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const SignUpScreen(),
-      ),
-    );
-  }
-
   // Retrieve logged-in user's profile.
   Future<void> openProfile() async {
     auth.User? user = auth.FirebaseAuth.instance.currentUser;
 
     if (user == null) {
-      openLogin();
       return;
     }
 
@@ -322,36 +298,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // Show Login and Sign Up only for guests.
-          if (!isLoggedIn) ...[
-            TextButton(
-              onPressed: openLogin,
-              child: const Text(
-                'Login',
-                style: TextStyle(
-                  color: primaryColor,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: accentColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                ),
-                onPressed: openSignUp,
-                child: const Text('Sign Up'),
-              ),
-            ),
-          ],
-
           PopupMenuButton<String>(
             tooltip: 'More options',
             icon: const Icon(
@@ -362,12 +308,12 @@ class _HomeScreenState extends State<HomeScreen> {
             onSelected: (value) {
               if (value == 'home') {
                 setState(() {
-                  selectedCategory = 'All';
+                  selectedCategory = '';
                   searchQuery = '';
                   searchController.clear();
                 });
 
-                saveCategoryPreference('All');
+                saveCategoryPreference('');
               } else if (value == 'profile') {
                 openProfile();
               } else if (value == 'orders') {
@@ -579,14 +525,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     return Expanded(
                       child: GestureDetector(
                         onTap: () {
-                          final newCategory =
-                              isSelected ? 'All' : name;
-
                           setState(() {
-                            selectedCategory = newCategory;
+                            selectedCategory = name;
                           });
 
-                          saveCategoryPreference(newCategory);
+                          saveCategoryPreference(name);
                         },
                         child: Column(
                           children: [
@@ -642,17 +585,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
 
-                    if (selectedCategory != 'All')
+                    if (selectedCategory.isNotEmpty)
                       TextButton(
                         onPressed: () {
                           setState(() {
-                            selectedCategory = 'All';
+                            selectedCategory = '';
                           });
 
-                          saveCategoryPreference('All');
+                          saveCategoryPreference('');
                         },
                         child: const Text(
-                          'View All',
+                          'Clear',
                           style: TextStyle(color: accentColor),
                         ),
                       ),
@@ -683,6 +626,30 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: const Text(
                             'Retry',
                             style: TextStyle(color: accentColor),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+
+                // No category selected.
+                else if (selectedCategory.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.category_outlined,
+                          size: 55,
+                          color: secondaryColor,
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'Select a category to view products',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: secondaryColor,
                           ),
                         ),
                       ],

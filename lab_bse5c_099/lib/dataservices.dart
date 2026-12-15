@@ -1,20 +1,22 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'Models/Product.dart';
 import 'Models/User.dart';
+import 'Models/Orders.dart';
 
 class DataServices {
 
   // CREATE USER
-Future<void> createUser(User user) async {
-  await FirebaseFirestore.instance
-      .collection('users')
-      .doc(user.uid)
-      .set({
-    ...user.toMap(),
-    'createdAt': FieldValue.serverTimestamp(),
-  });
-}
+  Future<void> createUser(User user) async {
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .set({
+      ...user.toMap(),
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  }
 
   // READ USER
   Future<User?> getUser(String uid) async {
@@ -77,5 +79,69 @@ Future<void> createUser(User user) async {
         .collection('products')
         .doc(id)
         .delete();
+  }
+
+  // CREATE ORDER
+  Future<String> createOrder(Orders order) async {
+    DocumentReference document = FirebaseFirestore.instance
+        .collection('orders')
+        .doc();
+
+    await document.set({
+      ...order.toMap(),
+      'orderDate': FieldValue.serverTimestamp(),
+    });
+
+    return document.id;
+  }
+
+  // READ CUSTOMER ORDERS
+  Future<List<Orders>> getCustomerOrders(String userId) async {
+    print('Searching orders for UID: $userId');
+
+    QuerySnapshot snapshot = await FirebaseFirestore.instance
+        .collection('orders')
+        .where('userId', isEqualTo: userId)
+        .get();
+
+    print('Orders found: ${snapshot.docs.length}');
+
+    return snapshot.docs.map((doc) {
+      print('Order ID: ${doc.id}');
+      print('Order Data: ${doc.data()}');
+
+      return Orders.fromMap(
+        doc.data() as Map<String, dynamic>,
+        id: doc.id,
+      );
+    }).toList();
+  }
+
+  // READ ALL ORDERS (ADMIN)
+  Future<List<Orders>> getAllOrders() async {
+    QuerySnapshot snapshot = await FirebaseFirestore.instance
+        .collection('orders')
+        .orderBy('orderDate', descending: true)
+        .get();
+
+    return snapshot.docs.map((doc) {
+      return Orders.fromMap(
+        doc.data() as Map<String, dynamic>,
+        id: doc.id,
+      );
+    }).toList();
+  }
+
+  // UPDATE ORDER STATUS (ADMIN)
+  Future<void> updateOrderStatus(
+    String orderId,
+    String status,
+  ) async {
+    await FirebaseFirestore.instance
+        .collection('orders')
+        .doc(orderId)
+        .update({
+      'status': status,
+    });
   }
 }

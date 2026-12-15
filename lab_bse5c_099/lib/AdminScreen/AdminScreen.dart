@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../dataservices.dart';
 import '../Models/Product.dart';
 import 'AdminLoginScreen.dart';
+import 'ViewOrders.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({super.key});
@@ -120,6 +121,17 @@ class _AdminScreenState extends State<AdminScreen> {
           size: 35,
         );
       },
+    );
+  }
+
+  // ==================== VIEW ORDERS ====================
+
+  void openViewOrders() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const ViewOrders(),
+      ),
     );
   }
 
@@ -826,19 +838,9 @@ class _AdminScreenState extends State<AdminScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: showFeedbacks,
-            icon: const Icon(Icons.feedback_outlined),
-            tooltip: 'View Feedback',
-          ),
-          IconButton(
             onPressed: loadProducts,
             icon: const Icon(Icons.refresh),
             tooltip: 'Refresh Products',
-          ),
-          IconButton(
-            onPressed: logout,
-            icon: const Icon(Icons.logout),
-            tooltip: 'Logout',
           ),
           const SizedBox(width: 8),
         ],
@@ -871,7 +873,7 @@ class _AdminScreenState extends State<AdminScreen> {
 
             const SizedBox(height: 22),
 
-            // DASHBOARD SUMMARY
+            // ==================== DASHBOARD SUMMARY ====================
 
             Container(
               padding: const EdgeInsets.all(20),
@@ -932,9 +934,191 @@ class _AdminScreenState extends State<AdminScreen> {
               ),
             ),
 
+            const SizedBox(height: 22),
+
+            // ==================== QUICK ACTIONS ====================
+
+            const Text(
+              'Quick Actions',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+                color: primaryColor,
+              ),
+            ),
+
+            const SizedBox(height: 13),
+
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: openViewOrders,
+                    borderRadius: BorderRadius.circular(15),
+                    child: Container(
+                      height: 115,
+                      padding: const EdgeInsets.all(13),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFECFDF5),
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(
+                          color: const Color(0xFFA7F3D0),
+                        ),
+                      ),
+                      child: const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Icon(
+                            Icons.receipt_long_outlined,
+                            color: accentColor,
+                            size: 27,
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Manage Orders',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: primaryColor,
+                                ),
+                              ),
+                              SizedBox(height: 3),
+                              Text(
+                                'View customer orders',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: secondaryColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 10),
+
+                Expanded(
+                  child: InkWell(
+                    onTap: showFeedbacks,
+                    borderRadius: BorderRadius.circular(15),
+                    child: Container(
+                      height: 115,
+                      padding: const EdgeInsets.all(13),
+                      decoration: BoxDecoration(
+                        color: backgroundColor,
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(
+                          color: const Color(0xFFD4D4D8),
+                        ),
+                      ),
+                      child: const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Icon(
+                            Icons.feedback_outlined,
+                            color: accentColor,
+                            size: 27,
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Feedback',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: primaryColor,
+                                ),
+                              ),
+                              SizedBox(height: 3),
+                              Text(
+                                'Read student feedback',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: secondaryColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+
+            // ==================== DARK LOGOUT BUTTON ====================
+
+            InkWell(
+              onTap: logout,
+              borderRadius: BorderRadius.circular(13),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF27272A),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: const Color(0xFF3F3F46),
+                  ),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(
+                      Icons.logout,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Logout',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Sign out from admin account',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      color: Colors.white70,
+                      size: 15,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
             const SizedBox(height: 25),
 
-            // SECTION TITLE
+            // ==================== PRODUCT MANAGEMENT ====================
 
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -997,7 +1181,7 @@ class _AdminScreenState extends State<AdminScreen> {
 
             const SizedBox(height: 15),
 
-            // PRODUCT LIST
+            // ==================== PRODUCT LIST ====================
 
             if (isLoading)
               const Padding(

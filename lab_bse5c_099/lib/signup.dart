@@ -43,6 +43,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String message = '';
   bool isSuccess = false;
 
+  // PASSWORD STRENGTH VARIABLES
+  String passwordStrength = '';
+  double passwordStrengthValue = 0;
+  Color passwordStrengthColor = Colors.transparent;
+
   @override
   void dispose() {
     nameController.dispose();
@@ -52,6 +57,203 @@ class _SignUpScreenState extends State<SignUpScreen> {
     passwordController.dispose();
     confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  // NAME VALIDATION
+  String? validateName(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your name.';
+    }
+
+    String name = value.trim();
+
+    if (name.length < 3) {
+      return 'Name must contain at least 3 characters.';
+    }
+
+    if (name.length > 60) {
+      return 'Name cannot exceed 60 characters.';
+    }
+
+    if (!RegExp(r"^[a-zA-Z]+(?:[ '-][a-zA-Z]+)*$")
+        .hasMatch(name)) {
+      return 'Enter a valid name using letters only.';
+    }
+
+    return null;
+  }
+
+  // EMAIL VALIDATION
+  String? validateEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your email.';
+    }
+
+    String email = value.trim();
+
+    if (email.length > 254) {
+      return 'Email address is too long.';
+    }
+
+    if (email.contains(' ')) {
+      return 'Email cannot contain spaces.';
+    }
+
+    if (email.contains('..')) {
+      return 'Email cannot contain consecutive dots.';
+    }
+
+    final emailRegex = RegExp(
+      r'^[a-zA-Z0-9_%+-]+(?:\.[a-zA-Z0-9_%+-]+)*@'
+      r'[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?'
+      r'(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+$',
+    );
+
+    if (!emailRegex.hasMatch(email)) {
+      return 'Please enter a valid email address.';
+    }
+
+    return null;
+  }
+
+  // PHONE VALIDATION
+  String? validatePhone(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your phone number.';
+    }
+
+    String digits = value.replaceAll(RegExp(r'\D'), '');
+
+    if (digits.length < 10 || digits.length > 15) {
+      return 'Enter a valid phone number (10-15 digits).';
+    }
+
+    return null;
+  }
+
+  // DATE OF BIRTH VALIDATION
+  String? validateDob(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your date of birth.';
+    }
+
+    String dob = value.trim();
+
+    final dobRegex = RegExp(
+      r'^(\d{2})/(\d{2})/(\d{4})$',
+    );
+
+    if (!dobRegex.hasMatch(dob)) {
+      return 'Use DD/MM/YYYY format.';
+    }
+
+    List<String> parts = dob.split('/');
+
+    int day = int.parse(parts[0]);
+    int month = int.parse(parts[1]);
+    int year = int.parse(parts[2]);
+
+    if (year < 1900) {
+      return 'Please enter a valid birth year.';
+    }
+
+    DateTime date = DateTime(year, month, day);
+
+    // Check whether the entered date actually exists.
+    if (date.year != year ||
+        date.month != month ||
+        date.day != day) {
+      return 'Please enter a valid date.';
+    }
+
+    if (date.isAfter(DateTime.now())) {
+      return 'Date of birth cannot be in the future.';
+    }
+
+    return null;
+  }
+
+  // PASSWORD STRENGTH CHECK
+  void checkPasswordStrength(String password) {
+    int score = 0;
+
+    if (password.isEmpty) {
+      setState(() {
+        passwordStrength = '';
+        passwordStrengthValue = 0;
+        passwordStrengthColor = Colors.transparent;
+      });
+      return;
+    }
+
+    if (password.length >= 8) score++;
+    if (password.length >= 12) score++;
+    if (RegExp(r'[A-Z]').hasMatch(password)) score++;
+    if (RegExp(r'[a-z]').hasMatch(password)) score++;
+    if (RegExp(r'[0-9]').hasMatch(password)) score++;
+    if (RegExp(r'[^a-zA-Z0-9]').hasMatch(password)) score++;
+
+    setState(() {
+      if (score <= 2) {
+        passwordStrength = 'Weak';
+        passwordStrengthValue = 0.25;
+        passwordStrengthColor = Colors.red;
+      } else if (score <= 4) {
+        passwordStrength = 'Medium';
+        passwordStrengthValue = 0.65;
+        passwordStrengthColor = Colors.orange;
+      } else {
+        passwordStrength = 'Strong';
+        passwordStrengthValue = 1.0;
+        passwordStrengthColor = Colors.green;
+      }
+    });
+  }
+
+  // PASSWORD VALIDATION
+  String? validatePassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter your password.';
+    }
+
+    if (value.length < 8) {
+      return 'Password must be at least 8 characters.';
+    }
+
+    if (value.length > 128) {
+      return 'Password cannot exceed 128 characters.';
+    }
+
+    if (!RegExp(r'[A-Z]').hasMatch(value)) {
+      return 'Include at least one uppercase letter.';
+    }
+
+    if (!RegExp(r'[a-z]').hasMatch(value)) {
+      return 'Include at least one lowercase letter.';
+    }
+
+    if (!RegExp(r'[0-9]').hasMatch(value)) {
+      return 'Include at least one number.';
+    }
+
+    if (!RegExp(r'[^a-zA-Z0-9]').hasMatch(value)) {
+      return 'Include at least one special character.';
+    }
+
+    return null;
+  }
+
+  // CONFIRM PASSWORD VALIDATION
+  String? validateConfirmPassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please confirm your password.';
+    }
+
+    if (value != passwordController.text) {
+      return 'Passwords do not match.';
+    }
+
+    return null;
   }
 
   InputDecoration inputDecoration(String hint, IconData icon) {
@@ -184,7 +386,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: backgroundColor,
-
       appBar: AppBar(
         backgroundColor: primaryColor,
         elevation: 0,
@@ -199,7 +400,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
         ),
       ),
-
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -215,6 +415,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               child: Form(
                 key: _formKey,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -256,97 +457,65 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     const SizedBox(height: 30),
 
+                    // FULL NAME
                     TextFormField(
                       controller: nameController,
+                      textCapitalization: TextCapitalization.words,
+                      maxLength: 60,
                       decoration: inputDecoration(
                         'Full Name',
                         Icons.person_outline,
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter your name.';
-                        }
-
-                        if (value.trim().length < 3 ||
-                            !RegExp(r'^[a-zA-Z ]+$')
-                                .hasMatch(value.trim())) {
-                          return 'Enter a valid name (at least 3 letters).';
-                        }
-
-                        return null;
-                      },
+                      ).copyWith(counterText: ''),
+                      validator: validateName,
                     ),
 
                     const SizedBox(height: 16),
 
+                    // EMAIL
                     TextFormField(
                       controller: emailController,
                       keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      maxLength: 254,
                       decoration: inputDecoration(
                         'University Email',
                         Icons.mail_outline,
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter your email.';
-                        }
-
-                        if (!RegExp(
-                          r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-                        ).hasMatch(value.trim())) {
-                          return 'Please enter a valid email.';
-                        }
-
-                        return null;
-                      },
+                      ).copyWith(counterText: ''),
+                      validator: validateEmail,
                     ),
 
                     const SizedBox(height: 16),
 
+                    // PHONE
                     TextFormField(
                       controller: phoneController,
                       keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
                       decoration: inputDecoration(
                         'Phone Number',
                         Icons.phone_outlined,
                       ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter your phone number.';
-                        }
-
-                        String digits = value.replaceAll(
-                          RegExp(r'\D'),
-                          '',
-                        );
-
-                        if (digits.length < 10 || digits.length > 15) {
-                          return 'Enter a valid phone number.';
-                        }
-
-                        return null;
-                      },
+                      validator: validatePhone,
                     ),
 
                     const SizedBox(height: 16),
 
+                    // DATE OF BIRTH
                     TextFormField(
                       controller: dobController,
+                      keyboardType: TextInputType.datetime,
+                      textInputAction: TextInputAction.next,
+                      maxLength: 10,
                       decoration: inputDecoration(
                         'Date of Birth (DD/MM/YYYY)',
                         Icons.calendar_month_outlined,
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter your date of birth.';
-                        }
-
-                        return null;
-                      },
+                      ).copyWith(counterText: ''),
+                      validator: validateDob,
                     ),
 
                     const SizedBox(height: 16),
 
+                    // SEMESTER
                     DropdownButtonFormField<String>(
                       value: selectedSemester,
                       decoration: inputDecoration(
@@ -382,42 +551,80 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     const SizedBox(height: 16),
 
+                    // PASSWORD
                     TextFormField(
                       controller: passwordController,
                       obscureText: true,
+                      textInputAction: TextInputAction.next,
+                      maxLength: 128,
                       decoration: inputDecoration(
                         'Password',
                         Icons.lock_outline,
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your password.';
-                        }
+                      ).copyWith(counterText: ''),
+                      validator: validatePassword,
+                      onChanged: (value) {
+                        // Check password strength while typing.
+                        checkPasswordStrength(value);
 
-                        return null;
+                        // Revalidate confirm password if already entered.
+                        if (confirmPasswordController.text.isNotEmpty) {
+                          _formKey.currentState!.validate();
+                        }
                       },
                     ),
 
+                    // PASSWORD STRENGTH INDICATOR
+                    if (passwordStrength.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Password Strength',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: secondaryTextColor,
+                            ),
+                          ),
+                          Text(
+                            passwordStrength,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: passwordStrengthColor,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 6),
+
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: LinearProgressIndicator(
+                          value: passwordStrengthValue,
+                          minHeight: 7,
+                          backgroundColor: borderColor,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            passwordStrengthColor,
+                          ),
+                        ),
+                      ),
+                    ],
+
                     const SizedBox(height: 16),
 
+                    // CONFIRM PASSWORD
                     TextFormField(
                       controller: confirmPasswordController,
                       obscureText: true,
+                      textInputAction: TextInputAction.done,
+                      maxLength: 128,
                       decoration: inputDecoration(
                         'Confirm Password',
                         Icons.lock_reset_outlined,
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please confirm your password.';
-                        }
-
-                        if (value != passwordController.text) {
-                          return 'Passwords do not match.';
-                        }
-
-                        return null;
-                      },
+                      ).copyWith(counterText: ''),
+                      validator: validateConfirmPassword,
                     ),
 
                     const SizedBox(height: 24),
@@ -434,6 +641,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       const SizedBox(height: 12),
                     ],
 
+                    // CREATE ACCOUNT BUTTON
                     SizedBox(
                       width: double.infinity,
                       height: 52,
@@ -470,6 +678,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     const SizedBox(height: 16),
 
+                    // LOGIN LINK
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

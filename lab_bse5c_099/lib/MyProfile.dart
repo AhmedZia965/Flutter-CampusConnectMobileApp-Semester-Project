@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart' as auth;
 
 import 'dataservices.dart';
-import 'login.dart';
+import 'LandingPage.dart';
 import 'Models/User.dart';
 
 class MyProfileScreen extends StatefulWidget {
@@ -375,7 +375,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
-            builder: (context) => const LoginScreen(),
+            builder: (context) => const LandingPage(),
           ),
           (route) => false,
         );

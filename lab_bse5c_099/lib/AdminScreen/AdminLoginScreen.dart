@@ -29,6 +29,44 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   bool isLoading = false;
   bool isPasswordVisible = false;
 
+  // EMAIL VALIDATION
+  String? validateEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your email address.';
+    }
+
+    String email = value.trim();
+
+    if (email.length > 254) {
+      return 'Email address is too long.';
+    }
+
+    if (email.contains(' ') || email.contains('..')) {
+      return 'Please enter a valid email address.';
+    }
+
+    if (!RegExp(
+      r'^[a-zA-Z0-9]+([._%+-][a-zA-Z0-9]+)*@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$',
+    ).hasMatch(email)) {
+      return 'Please enter a valid email address.';
+    }
+
+    return null;
+  }
+
+  // PASSWORD VALIDATION
+  String? validatePassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter your password.';
+    }
+
+    if (value.length > 128) {
+      return 'Password cannot exceed 128 characters.';
+    }
+
+    return null;
+  }
+
   Future<void> adminLogin() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -157,6 +195,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Form(
                 key: _formKey,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -203,20 +242,11 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     TextFormField(
                       controller: emailController,
                       keyboardType: TextInputType.emailAddress,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter your email address.';
-                        }
-
-                        if (!RegExp(
-                          r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-                        ).hasMatch(value.trim())) {
-                          return 'Please enter a valid email address.';
-                        }
-
-                        return null;
-                      },
+                      maxLength: 254,
+                      onChanged: (value) {},
+                      validator: validateEmail,
                       decoration: InputDecoration(
+                        counterText: '',
                         hintText: 'Admin Email',
                         hintStyle: const TextStyle(
                           color: secondaryTextColor,
@@ -255,14 +285,16 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     TextFormField(
                       controller: passwordController,
                       obscureText: !isPasswordVisible,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your password.';
+                      maxLength: 128,
+                      onChanged: (value) {},
+                      onFieldSubmitted: (value) {
+                        if (!isLoading) {
+                          adminLogin();
                         }
-
-                        return null;
                       },
+                      validator: validatePassword,
                       decoration: InputDecoration(
+                        counterText: '',
                         hintText: 'Password',
                         hintStyle: const TextStyle(
                           color: secondaryTextColor,

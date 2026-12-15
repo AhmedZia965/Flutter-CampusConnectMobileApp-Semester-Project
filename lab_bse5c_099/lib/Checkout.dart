@@ -1,5 +1,11 @@
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart' as auth;
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'dataservices.dart';
+import 'Models/Orders.dart';
+import 'HomeScreen.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final List<Map<String, String>> cartItems;
@@ -23,6 +29,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   final TextEditingController roomController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+
+  final DataServices dataServices = DataServices();
+
+  String selectedPaymentMethod = 'Cash on Delivery';
+
+  bool isPlacingOrder = false;
 
   int getPrice(String price) {
     return int.tryParse(
@@ -63,15 +75,255 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     super.dispose();
   }
 
-  void placeOrder() {
+  // ==================== PLACE ORDER ====================
+
+  Future<void> placeOrder() async {
     if (widget.cartItems.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Your cart is empty.'),
+        ),
+      );
       return;
     }
 
-    if (_formKey.currentState!.validate()) {
-      // All fields are valid.
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final currentUser = auth.FirebaseAuth.instance.currentUser;
+
+    if (currentUser == null || currentUser.isAnonymous) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please login before placing an order.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      isPlacingOrder = true;
+    });
+
+    try {
+      // GET CUSTOMER DETAILS
+
+      final customer = await dataServices.getUser(currentUser.uid);
+
+      if (customer == null) {
+        throw Exception('Customer profile not found.');
+      }
+
+      // CONVERT CART ITEMS INTO ORDER ITEMS
+
+      final List<OrderItem> orderItems = [];
+
+      for (var entry in groupedItems.entries) {
+        final item = entry.value.first;
+
+        orderItems.add(
+          OrderItem(
+            productName: entry.key,
+            price: item['price'] ?? '0',
+            quantity: entry.value.length,
+          ),
+        );
+      }
+
+      // CREATE ORDER OBJECT
+
+      final order = Orders(
+        userId: currentUser.uid,
+        customerName: customer.name,
+        roomNumber: roomController.text.trim(),
+        items: orderItems,
+        totalAmount: totalPrice,
+        orderDate: Timestamp.now(),
+        status: 'Pending',
+        paymentMethod: selectedPaymentMethod,
+      );
+
+      // SAVE ORDER TO FIRESTORE
+
+      await dataServices.createOrder(order);
+
+      if (!mounted) return;
+
+      // SHOW SUCCESS ONLY AFTER FIRESTORE SAVE
+
+      await showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          return AlertDialog(
+            backgroundColor: cardColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.check_circle,
+                  color: accentColor,
+                  size: 65,
+                ),
+                const SizedBox(height: 15),
+                const Text(
+                  'Order Placed Successfully!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                    color: primaryColor,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Your order has been saved. You can track it in My Orders.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: secondaryColor,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Payment: $selectedPaymentMethod',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: accentColor,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: accentColor,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
+                    },
+                    child: const Text('Continue'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+
+      if (!mounted) return;
+
+      // NAVIGATE TO HOME SCREEN AFTER SUCCESS
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const HomeScreen(),
+        ),
+        (route) => false,
+      );
+
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to place order: $error'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isPlacingOrder = false;
+        });
+      }
     }
   }
+
+  // ==================== PAYMENT OPTION ====================
+
+  Widget paymentOption({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+  }) {
+    final bool isSelected = selectedPaymentMethod == title;
+
+    return InkWell(
+      onTap: isPlacingOrder
+          ? null
+          : () {
+              setState(() {
+                selectedPaymentMethod = title;
+              });
+            },
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: isSelected ? accentColor : secondaryColor,
+              size: 25,
+            ),
+
+            const SizedBox(width: 13),
+
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: textColor,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: secondaryColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            Radio<String>(
+              value: title,
+              groupValue: selectedPaymentMethod,
+              activeColor: accentColor,
+              onChanged: isPlacingOrder
+                  ? null
+                  : (value) {
+                      if (value == null) return;
+
+                      setState(() {
+                        selectedPaymentMethod = value;
+                      });
+                    },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ==================== BUILD ====================
 
   @override
   Widget build(BuildContext context) {
@@ -370,7 +622,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         color: primaryColor,
                       ),
                     ),
-                  ],
+                    ],
                 ),
 
                 const SizedBox(height: 14),
@@ -400,6 +652,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
                       TextFormField(
                         controller: roomController,
+                        enabled: !isPlacingOrder,
                         decoration: InputDecoration(
                           hintText: 'e.g. C321, S201, K120',
                           hintStyle: const TextStyle(
@@ -447,6 +700,67 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ),
                 ),
 
+                const SizedBox(height: 28),
+
+                // PAYMENT METHOD
+
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.payment_outlined,
+                      color: accentColor,
+                      size: 22,
+                    ),
+                    SizedBox(width: 9),
+                    Text(
+                      'Payment Method',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        color: primaryColor,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 14),
+
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: cardColor,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFFE4E4E7),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      paymentOption(
+                        title: 'Cash on Delivery',
+                        subtitle: 'Pay when your order arrives',
+                        icon: Icons.delivery_dining_outlined,
+                      ),
+
+                      const Divider(height: 1),
+
+                      paymentOption(
+                        title: 'JazzCash / Easypaisa',
+                        subtitle: 'Pay using a mobile wallet',
+                        icon: Icons.phone_android_outlined,
+                      ),
+
+                      const Divider(height: 1),
+
+                      paymentOption(
+                        title: 'Bank Transfer',
+                        subtitle: 'Pay through a bank transfer',
+                        icon: Icons.account_balance_outlined,
+                      ),
+                    ],
+                  ),
+                ),
+
                 const SizedBox(height: 30),
 
                 // PLACE ORDER BUTTON
@@ -454,33 +768,40 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 SizedBox(
                   width: double.infinity,
                   height: 54,
-
                   child: ElevatedButton(
-                    onPressed: placeOrder,
-
+                    onPressed: isPlacingOrder ? null : placeOrder,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: accentColor,
                       foregroundColor: Colors.white,
+                      disabledBackgroundColor: Colors.grey,
                       elevation: 2,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.check_circle_outline),
-                        SizedBox(width: 9),
-                        Text(
-                          'Place Order',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                    child: isPlacingOrder
+                        ? const SizedBox(
+                            height: 23,
+                            width: 23,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.check_circle_outline),
+                              SizedBox(width: 9),
+                              Text(
+                                'Place Order',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
 

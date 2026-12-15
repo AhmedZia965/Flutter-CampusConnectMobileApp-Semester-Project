@@ -51,6 +51,52 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  // EMAIL VALIDATION
+  String? validateEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your email address.';
+    }
+
+    String email = value.trim();
+
+    if (email.length > 254) {
+      return 'Email address is too long.';
+    }
+
+    if (email.contains(' ')) {
+      return 'Email cannot contain spaces.';
+    }
+
+    if (email.contains('..')) {
+      return 'Email cannot contain consecutive dots.';
+    }
+
+    final emailRegex = RegExp(
+      r'^[a-zA-Z0-9_%+-]+(?:\.[a-zA-Z0-9_%+-]+)*@'
+      r'[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?'
+      r'(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+$',
+    );
+
+    if (!emailRegex.hasMatch(email)) {
+      return 'Please enter a valid email address.';
+    }
+
+    return null;
+  }
+
+  // PASSWORD VALIDATION
+  String? validatePassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter your password.';
+    }
+
+    if (value.length > 20) {
+      return 'Password cannot exceed 20 characters.';
+    }
+
+    return null;
+  }
+
   InputDecoration inputDecoration(String hint, IconData icon) {
     return InputDecoration(
       hintText: hint,
@@ -109,17 +155,14 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      // Check email and password using Firebase Authentication.
       UserCredential userCredential =
           await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: emailController.text.trim(),
         password: passwordController.text,
       );
 
-      // Get the authenticated user's UID.
       String userId = userCredential.user!.uid;
 
-      // Retrieve the user's profile from Firestore.
       User? userData = await dataServices.getUser(userId);
 
       if (!mounted) return;
@@ -130,7 +173,6 @@ class _LoginScreenState extends State<LoginScreen> {
         debugPrint('Phone: ${userData.phone}');
         debugPrint('Date of Birth: ${userData.dob}');
 
-        // Navigate to HomeScreen after successful login.
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
@@ -191,7 +233,6 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: backgroundColor,
-
       appBar: AppBar(
         backgroundColor: primaryColor,
         elevation: 0,
@@ -206,7 +247,6 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
-
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -222,6 +262,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               child: Form(
                 key: _formKey,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -264,44 +305,52 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 38),
 
+                    // EMAIL FIELD
                     TextFormField(
                       controller: emailController,
                       keyboardType: TextInputType.emailAddress,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter your email address.';
-                        }
-
-                        if (!RegExp(
-                          r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-                        ).hasMatch(value.trim())) {
-                          return 'Please enter a valid email address.';
-                        }
-
-                        return null;
-                      },
+                      textInputAction: TextInputAction.next,
+                      maxLength: 254,
+                      validator: validateEmail,
                       decoration: inputDecoration(
                         'University Email',
                         Icons.mail_outline,
+                      ).copyWith(
+                        counterText: '',
                       ),
+                      onChanged: (value) {
+                        if (message.isNotEmpty) {
+                          setState(() {
+                            message = '';
+                          });
+                        }
+                      },
                     ),
 
                     const SizedBox(height: 16),
 
+                    // PASSWORD FIELD
                     TextFormField(
                       controller: passwordController,
                       obscureText: true,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your password.';
-                        }
-
-                        return null;
-                      },
+                      textInputAction: TextInputAction.done,
+                      validator: validatePassword,
                       decoration: inputDecoration(
                         'Password',
                         Icons.lock_outline,
                       ),
+                      onChanged: (value) {
+                        if (message.isNotEmpty) {
+                          setState(() {
+                            message = '';
+                          });
+                        }
+                      },
+                      onFieldSubmitted: (value) {
+                        if (!isLoading) {
+                          login();
+                        }
+                      },
                     ),
 
                     const SizedBox(height: 18),
@@ -318,6 +367,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 12),
                     ],
 
+                    // LOGIN BUTTON
                     SizedBox(
                       width: double.infinity,
                       height: 52,
@@ -354,6 +404,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 15),
 
+                    // SIGN UP
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -366,7 +417,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ),
-
                         TextButton(
                           onPressed: () {
                             Navigator.push(
@@ -390,6 +440,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 5),
 
+                    // ADMIN LOGIN
                     TextButton(
                       onPressed: () {
                         Navigator.push(
@@ -412,6 +463,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 5),
 
+                    // GUEST LOGIN
                     TextButton(
                       onPressed: () {
                         Navigator.pushAndRemoveUntil(
