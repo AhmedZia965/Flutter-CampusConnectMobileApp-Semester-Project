@@ -487,7 +487,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                     );
                   }
 
-                  final orders = snapshot.data ?? [];
+                  final List<Orders> orders = snapshot.data ?? <Orders>[];
 
                   if (orders.isEmpty) {
                     return emptyOrders();

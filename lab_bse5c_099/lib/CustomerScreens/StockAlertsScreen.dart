@@ -166,7 +166,8 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
                   );
                 }
 
-                final alerts = snapshot.data ?? [];
+                final List<StockAlert> alerts =
+                    snapshot.data ?? <StockAlert>[];
 
                 if (alerts.isEmpty) {
                   return Center(

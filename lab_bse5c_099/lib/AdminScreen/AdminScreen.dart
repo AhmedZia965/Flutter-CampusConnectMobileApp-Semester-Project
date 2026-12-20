@@ -225,7 +225,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 const Divider(height: 1),
 
                 Expanded(
-                  child: StreamBuilder<QuerySnapshot>(
+                  child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                     stream: FirebaseFirestore.instance
                         .collection('feedbacks')
                         .orderBy('createdAt', descending: true)
@@ -253,7 +253,9 @@ class _AdminScreenState extends State<AdminScreen> {
                         );
                       }
 
-                      final feedbacks = snapshot.data?.docs ?? [];
+                      final List<QueryDocumentSnapshot<Map<String, dynamic>>>
+                          feedbacks = snapshot.data?.docs ??
+                              <QueryDocumentSnapshot<Map<String, dynamic>>>[];
 
                       if (feedbacks.isEmpty) {
                         return Center(

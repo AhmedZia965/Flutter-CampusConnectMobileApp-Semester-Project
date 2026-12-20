@@ -469,7 +469,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
             );
           }
 
-          final products = [...(snapshot.data ?? [])]
+          final List<Product> products = [...(snapshot.data ?? <Product>[])]
             ..sort(
               (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
             );
