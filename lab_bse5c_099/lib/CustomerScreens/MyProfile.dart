@@ -636,6 +636,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                         decoration: BoxDecoration(
                           color: lightAccentColor,
                           borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: borderColor),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -699,6 +700,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                             decoration: BoxDecoration(
                               color: lightAccentColor,
                               borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: borderColor),
                             ),
                             child: Icon(
                               Icons.person_outline,

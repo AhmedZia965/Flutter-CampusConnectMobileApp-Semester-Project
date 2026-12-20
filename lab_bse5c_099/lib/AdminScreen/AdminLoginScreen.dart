@@ -215,6 +215,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       decoration: BoxDecoration(
                         color: lightAccentColor,
                         shape: BoxShape.circle,
+                        border: Border.all(color: borderColor),
                       ),
                       child: Icon(
                         Icons.admin_panel_settings,

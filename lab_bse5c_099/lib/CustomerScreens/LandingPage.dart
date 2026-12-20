@@ -19,6 +19,7 @@ class LandingPage extends StatelessWidget {
     final backgroundColor = context.palette.background;
     final cardColor = context.palette.card;
     final secondaryTextColor = context.palette.secondaryText;
+    final borderColor = context.palette.border;
     return Scaffold(
       backgroundColor: backgroundColor,
       body: SafeArea(
@@ -43,6 +44,7 @@ class LandingPage extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: cardColor,
                     borderRadius: BorderRadius.circular(32),
+                    border: Border.all(color: borderColor),
                     boxShadow: [
                       BoxShadow(
                         color: accentColor.withValues(alpha: 0.12),

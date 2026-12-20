@@ -514,6 +514,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             decoration: BoxDecoration(
                               color: lightAccentColor,
                               borderRadius: BorderRadius.circular(11),
+                              border: Border.all(color: borderColor),
                             ),
                             child: Icon(
                               Icons.shopping_bag_outlined,

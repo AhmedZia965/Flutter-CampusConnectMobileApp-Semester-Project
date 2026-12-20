@@ -611,6 +611,9 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   decoration: BoxDecoration(
                     color: appBarColor,
                     borderRadius: BorderRadius.circular(18),
+                    // In dark mode the banner colour equals the scaffold,
+                    // so without a border its edge disappears entirely.
+                    border: Border.all(color: borderColor),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -744,6 +747,11 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                                     ? accentColor
                                     : lightAccentColor,
                                 borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? accentColor
+                                      : borderColor,
+                                ),
                               ),
                               child: Icon(
                                 icon,
@@ -939,6 +947,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                 decoration: BoxDecoration(
                   color: backgroundColor,
                   borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: borderColor),
                 ),
                 child: Center(
                   child: Padding(

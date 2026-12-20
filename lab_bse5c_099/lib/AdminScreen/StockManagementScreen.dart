@@ -297,6 +297,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                 decoration: BoxDecoration(
                   color: backgroundColor,
                   borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: borderColor),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: buildProductImage(product.image),
@@ -325,6 +326,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                       decoration: BoxDecoration(
                         color: lightAccentColor,
                         borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: borderColor),
                       ),
                       child: Text(
                         product.category,

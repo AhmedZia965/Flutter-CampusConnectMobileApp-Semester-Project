@@ -246,6 +246,7 @@ class _CartScreenState extends State<CartScreen> {
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(10),
                                   color: backgroundColor,
+                                  border: Border.all(color: borderColor),
                                 ),
                                 clipBehavior: Clip.antiAlias,
                                 child: buildProductImage(image),

@@ -110,6 +110,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
             decoration: BoxDecoration(
               color: accentColor.withOpacity(0.10),
               shape: BoxShape.circle,
+              border: Border.all(color: accentColor.withOpacity(0.35)),
             ),
             child: Icon(
               Icons.receipt_long_outlined,
@@ -174,6 +175,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 decoration: BoxDecoration(
                   color: accentColor.withOpacity(0.10),
                   borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: accentColor.withOpacity(0.35)),
                 ),
                 child: Icon(
                   Icons.receipt_long_outlined,
@@ -214,6 +216,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 decoration: BoxDecoration(
                   color: statusColor.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: statusColor.withOpacity(0.45)),
                 ),
                 child: Text(
                   order.status,

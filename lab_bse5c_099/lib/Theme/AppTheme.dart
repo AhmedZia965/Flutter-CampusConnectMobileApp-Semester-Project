@@ -288,11 +288,22 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        // Dark app bars sit on an equally dark scaffold; the bottom
+        // border keeps the bar's edge visible in both modes.
+        shape: Border(
+          bottom: BorderSide(color: palette.border),
+        ),
       ),
       cardTheme: CardThemeData(
         color: palette.card,
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.black.withValues(alpha: 0.08),
+        // Cards need a visible edge where shadow alone disappears
+        // (white on grey in light, near-black on black in dark).
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: palette.border),
+        ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: palette.card,
@@ -304,6 +315,10 @@ class AppTheme {
         ),
         contentTextStyle: TextStyle(color: palette.text, fontSize: 14),
         iconColor: palette.accentText,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: BorderSide(color: palette.border),
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: palette.appBar,
@@ -353,6 +368,7 @@ class AppTheme {
         menuStyle: MenuStyle(
           backgroundColor: WidgetStatePropertyAll(palette.card),
           surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          side: WidgetStatePropertyAll(BorderSide(color: palette.border)),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
@@ -360,11 +376,16 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         textStyle: TextStyle(color: palette.text),
         iconColor: palette.text,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: palette.border),
+        ),
       ),
       menuTheme: MenuThemeData(
         style: MenuStyle(
           backgroundColor: WidgetStatePropertyAll(palette.card),
           surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          side: WidgetStatePropertyAll(BorderSide(color: palette.border)),
         ),
       ),
       menuButtonTheme: MenuButtonThemeData(
@@ -443,10 +464,20 @@ class AppTheme {
         backgroundColor: palette.card,
         surfaceTintColor: Colors.transparent,
         modalBackgroundColor: palette.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          side: BorderSide(color: palette.border),
+        ),
       ),
       drawerTheme: DrawerThemeData(
         backgroundColor: palette.card,
         surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.horizontal(
+            right: Radius.circular(16),
+          ),
+          side: BorderSide(color: palette.border),
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: palette.card,

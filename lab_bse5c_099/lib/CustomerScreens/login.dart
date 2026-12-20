@@ -280,6 +280,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       decoration: BoxDecoration(
                         color: lightAccentColor,
                         shape: BoxShape.circle,
+                        border: Border.all(color: borderColor),
                       ),
                       child: Icon(
                         Icons.school,

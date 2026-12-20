@@ -19,6 +19,7 @@ class NewsScreen extends StatelessWidget {
     final cardColor = context.palette.card;
     final accentColor = context.palette.accent;
     final accentTextColor = context.palette.accentText;
+    final borderColor = context.palette.border;
     return Scaffold(
       backgroundColor: backgroundColor,
 
@@ -48,6 +49,7 @@ class NewsScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: lightAccentColor,
                   shape: BoxShape.circle,
+                  border: Border.all(color: borderColor),
                 ),
                 child: Icon(
                   Icons.newspaper_outlined,

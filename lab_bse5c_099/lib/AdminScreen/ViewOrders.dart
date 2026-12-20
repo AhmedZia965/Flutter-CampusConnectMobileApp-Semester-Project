@@ -265,6 +265,7 @@ class _ViewOrdersState extends State<ViewOrders> {
       decoration: BoxDecoration(
         color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withOpacity(0.45)),
       ),
       child: Text(
         status,
@@ -417,6 +418,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                     decoration: BoxDecoration(
                       color: backgroundColor,
                       borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: borderColor),
                     ),
                     child: Icon(
                       Icons.fastfood_outlined,

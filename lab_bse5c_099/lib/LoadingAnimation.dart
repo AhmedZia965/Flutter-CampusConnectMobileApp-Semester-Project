@@ -40,6 +40,7 @@ class _SplashScreenState extends State<SplashScreen>
   Color get backgroundColor => context.palette.background;
   Color get lightAccentColor => context.palette.lightAccent;
   Color get secondaryTextColor => context.palette.secondaryText;
+  Color get borderColor => context.palette.border;
 
   late AnimationController animationController;
   late Animation<double> fadeAnimation;
@@ -215,6 +216,7 @@ class _SplashScreenState extends State<SplashScreen>
                 decoration: BoxDecoration(
                   color: lightAccentColor,
                   shape: BoxShape.circle,
+                  border: Border.all(color: borderColor),
                 ),
                 child: Icon(
                   Icons.school,

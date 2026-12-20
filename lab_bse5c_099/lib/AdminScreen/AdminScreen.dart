@@ -213,6 +213,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                         decoration: BoxDecoration(
                           color: lightAccentColor,
                           borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: borderColor),
                         ),
                         child: Icon(
                           Icons.feedback_outlined,
@@ -1003,6 +1004,9 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.12),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.24),
+                      ),
                       borderRadius: BorderRadius.circular(13),
                     ),
                     child: const Icon(
@@ -1420,6 +1424,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                         width: 76,
                         decoration: BoxDecoration(
                           color: backgroundColor,
+                          border: Border.all(color: borderColor),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         clipBehavior: Clip.antiAlias,
@@ -1453,6 +1458,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                               decoration: BoxDecoration(
                                 color: lightAccentColor,
                                 borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: borderColor),
                               ),
                               child: Text(
                                 product.category,

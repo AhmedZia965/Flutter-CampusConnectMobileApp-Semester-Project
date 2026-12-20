@@ -435,6 +435,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       decoration: BoxDecoration(
                         color: lightAccentColor,
                         shape: BoxShape.circle,
+                        border: Border.all(color: borderColor),
                       ),
                       child: Icon(
                         Icons.person_add_alt_1,

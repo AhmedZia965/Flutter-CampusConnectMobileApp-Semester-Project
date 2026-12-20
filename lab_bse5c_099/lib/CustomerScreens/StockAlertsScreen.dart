@@ -251,6 +251,7 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
                                   decoration: BoxDecoration(
                                     color: lightAccentColor,
                                     borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: borderColor),
                                   ),
                                   child: Icon(
                                     notified
