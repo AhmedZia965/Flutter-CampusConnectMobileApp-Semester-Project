@@ -9,6 +9,7 @@ import 'package:firebase_auth/firebase_auth.dart'
 import '../FirestoreCrud/UserServices.dart';
 import 'HomeScreen.dart';
 import '../Models/User.dart';
+import '../Validators/AppValidators.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -36,6 +37,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Color get appBarColor => context.palette.appBar;
 
   final _formKey = GlobalKey<FormState>();
+  final GlobalKey<FormFieldState<String>> _confirmPasswordKey =
+      GlobalKey<FormFieldState<String>>();
 
   final UserServices userServices = UserServices();
 
@@ -67,120 +70,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     passwordController.dispose();
     confirmPasswordController.dispose();
     super.dispose();
-  }
-
-  // NAME VALIDATION
-  String? validateName(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Please enter your name.';
-    }
-
-    String name = value.trim();
-
-    if (name.length < 3) {
-      return 'Name must contain at least 3 characters.';
-    }
-
-    if (name.length > 60) {
-      return 'Name cannot exceed 60 characters.';
-    }
-
-    if (!RegExp(r"^[a-zA-Z]+(?:[ '-][a-zA-Z]+)*$")
-        .hasMatch(name)) {
-      return 'Enter a valid name using letters only.';
-    }
-
-    return null;
-  }
-
-  // EMAIL VALIDATION
-  String? validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Please enter your email.';
-    }
-
-    String email = value.trim();
-
-    if (email.length > 254) {
-      return 'Email address is too long.';
-    }
-
-    if (email.contains(' ')) {
-      return 'Email cannot contain spaces.';
-    }
-
-    if (email.contains('..')) {
-      return 'Email cannot contain consecutive dots.';
-    }
-
-    final emailRegex = RegExp(
-      r'^[a-zA-Z0-9_%+-]+(?:\.[a-zA-Z0-9_%+-]+)*@'
-      r'[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?'
-      r'(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+$',
-    );
-
-    if (!emailRegex.hasMatch(email)) {
-      return 'Please enter a valid email address.';
-    }
-
-    return null;
-  }
-
-  // PHONE VALIDATION
-  String? validatePhone(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Please enter your phone number.';
-    }
-
-    String digits = value.replaceAll(RegExp(r'\D'), '');
-
-    if (digits.length < 10 || digits.length > 15) {
-      return 'Enter a valid phone number (10-15 digits).';
-    }
-
-    return null;
-  }
-
-  // DATE OF BIRTH VALIDATION
-  String? validateDob(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Please enter your date of birth.';
-    }
-
-    String dob = value.trim();
-
-    final dobRegex = RegExp(
-      r'^(\d{2})/(\d{2})/(\d{4})$',
-    );
-
-    if (!dobRegex.hasMatch(dob)) {
-      return 'Use DD/MM/YYYY format.';
-    }
-
-    List<String> parts = dob.split('/');
-
-    int day = int.parse(parts[0]);
-    int month = int.parse(parts[1]);
-    int year = int.parse(parts[2]);
-
-    if (year < 1900) {
-      return 'Please enter a valid birth year.';
-    }
-
-    DateTime date = DateTime(year, month, day);
-
-    // Check whether the entered date actually exists.
-    if (date.year != year ||
-        date.month != month ||
-        date.day != day) {
-      return 'Please enter a valid date.';
-    }
-
-    if (date.isAfter(DateTime.now())) {
-      return 'Date of birth cannot be in the future.';
-    }
-
-    return null;
   }
 
   // PASSWORD STRENGTH CHECK
@@ -218,52 +107,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
         passwordStrengthColor = accentTextColor;
       }
     });
-  }
-
-  // PASSWORD VALIDATION
-  String? validatePassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Please enter your password.';
-    }
-
-    if (value.length < 8) {
-      return 'Password must be at least 8 characters.';
-    }
-
-    if (value.length > 128) {
-      return 'Password cannot exceed 128 characters.';
-    }
-
-    if (!RegExp(r'[A-Z]').hasMatch(value)) {
-      return 'Include at least one uppercase letter.';
-    }
-
-    if (!RegExp(r'[a-z]').hasMatch(value)) {
-      return 'Include at least one lowercase letter.';
-    }
-
-    if (!RegExp(r'[0-9]').hasMatch(value)) {
-      return 'Include at least one number.';
-    }
-
-    if (!RegExp(r'[^a-zA-Z0-9]').hasMatch(value)) {
-      return 'Include at least one special character.';
-    }
-
-    return null;
-  }
-
-  // CONFIRM PASSWORD VALIDATION
-  String? validateConfirmPassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Please confirm your password.';
-    }
-
-    if (value != passwordController.text) {
-      return 'Passwords do not match.';
-    }
-
-    return null;
   }
 
   InputDecoration inputDecoration(String hint, IconData icon) {
@@ -472,12 +315,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     TextFormField(
                       controller: nameController,
                       textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.name],
+                      inputFormatters: AppValidators.nameOnly,
                       maxLength: 60,
                       decoration: inputDecoration(
                         'Full Name',
                         Icons.person_outline,
                       ).copyWith(counterText: ''),
-                      validator: validateName,
+                      validator: AppValidators.personName,
                     ),
 
                     const SizedBox(height: 16),
@@ -487,12 +333,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       controller: emailController,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.email],
+                      inputFormatters: AppValidators.noSpaces,
                       maxLength: 254,
                       decoration: inputDecoration(
                         'University Email',
                         Icons.mail_outline,
                       ).copyWith(counterText: ''),
-                      validator: validateEmail,
+                      validator: AppValidators.email,
                     ),
 
                     const SizedBox(height: 16),
@@ -502,11 +350,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       controller: phoneController,
                       keyboardType: TextInputType.phone,
                       textInputAction: TextInputAction.next,
+                      autofillHints: const [
+                        AutofillHints.telephoneNumber,
+                      ],
+                      inputFormatters: AppValidators.phoneOnly,
+                      maxLength: 16,
                       decoration: inputDecoration(
                         'Phone Number',
                         Icons.phone_outlined,
-                      ),
-                      validator: validatePhone,
+                      ).copyWith(counterText: ''),
+                      validator: AppValidators.phonePk,
                     ),
 
                     const SizedBox(height: 16),
@@ -516,12 +369,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       controller: dobController,
                       keyboardType: TextInputType.datetime,
                       textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.birthday],
+                      inputFormatters: AppValidators.dobOnly,
                       maxLength: 10,
                       decoration: inputDecoration(
                         'Date of Birth (DD/MM/YYYY)',
                         Icons.calendar_month_outlined,
                       ).copyWith(counterText: ''),
-                      validator: validateDob,
+                      validator: AppValidators.dateOfBirth,
                     ),
 
                     const SizedBox(height: 16),
@@ -529,6 +384,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     // SEMESTER
                     DropdownButtonFormField<String>(
                       value: selectedSemester,
+                      // No validator: the selection always defaults
+                      // to a valid semester (1-8), so there is
+                      // nothing to nag about live.
                       decoration: inputDecoration(
                         'Select Semester',
                         Icons.school_outlined,
@@ -567,19 +425,25 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       controller: passwordController,
                       obscureText: true,
                       textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.newPassword],
                       maxLength: 128,
                       decoration: inputDecoration(
                         'Password',
                         Icons.lock_outline,
                       ).copyWith(counterText: ''),
-                      validator: validatePassword,
+                      validator: AppValidators.strongPassword,
                       onChanged: (value) {
                         // Check password strength while typing.
                         checkPasswordStrength(value);
 
-                        // Revalidate confirm password if already entered.
-                        if (confirmPasswordController.text.isNotEmpty) {
-                          _formKey.currentState!.validate();
+                        // Revalidate confirm password live if it has
+                        // been entered (or is already showing an error),
+                        // without flagging untouched fields.
+                        final FormFieldState<String>? confirmState =
+                            _confirmPasswordKey.currentState;
+                        if (confirmPasswordController.text.isNotEmpty ||
+                            (confirmState?.hasError ?? false)) {
+                          confirmState?.validate();
                         }
                       },
                     ),
@@ -627,15 +491,26 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     // CONFIRM PASSWORD
                     TextFormField(
+                      key: _confirmPasswordKey,
                       controller: confirmPasswordController,
                       obscureText: true,
                       textInputAction: TextInputAction.done,
+                      autofillHints: const [AutofillHints.newPassword],
                       maxLength: 128,
                       decoration: inputDecoration(
                         'Confirm Password',
                         Icons.lock_reset_outlined,
                       ).copyWith(counterText: ''),
-                      validator: validateConfirmPassword,
+                      validator: (String? value) =>
+                          AppValidators.confirmPassword(
+                        value,
+                        passwordController.text,
+                      ),
+                      onFieldSubmitted: (String value) {
+                        if (!isLoading) {
+                          createAccount();
+                        }
+                      },
                     ),
 
                     const SizedBox(height: 24),

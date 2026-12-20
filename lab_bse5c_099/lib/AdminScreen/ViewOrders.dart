@@ -6,6 +6,7 @@ import '../Theme/AppTheme.dart';
 import '../FirestoreCrud/OrderServices.dart';
 import '../FirestoreCrud/UserServices.dart';
 import '../Models/Orders.dart';
+import '../Validators/AppValidators.dart';
 
 class ViewOrders extends StatefulWidget {
   const ViewOrders({super.key});
@@ -40,7 +41,7 @@ class _ViewOrdersState extends State<ViewOrders> {
   String selectedFilter = 'All';
   String? updatingOrderId;
 
-  final List<String> statuses = [
+  static const List<String> statuses = <String>[
     'Pending',
     'Completed',
     'Cancelled',
@@ -87,6 +88,24 @@ class _ViewOrdersState extends State<ViewOrders> {
     String orderId,
     String newStatus,
   ) async {
+    // DropdownButton is not a form field, so validate the selection
+    // explicitly before any Firestore update.
+    final String? statusError = AppValidators.orderStatus(newStatus);
+    if (statusError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            statusError,
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: dangerFillColor,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    if (updatingOrderId == orderId) return;
+
     setState(() {
       updatingOrderId = orderId;
     });
@@ -100,12 +119,12 @@ class _ViewOrdersState extends State<ViewOrders> {
       if (!mounted) return;
 
       setState(() {
-        final index = orders.indexWhere(
+        final int index = orders.indexWhere(
           (order) => order.id == orderId,
         );
 
         if (index != -1) {
-          final oldOrder = orders[index];
+          final Orders oldOrder = orders[index];
 
           orders[index] = Orders(
             id: oldOrder.id,
@@ -139,7 +158,7 @@ class _ViewOrdersState extends State<ViewOrders> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to update order status.'),
+          content: const Text('Failed to update order status.'),
           backgroundColor: dangerFillColor,
           behavior: SnackBarBehavior.floating,
         ),
@@ -255,7 +274,7 @@ class _ViewOrdersState extends State<ViewOrders> {
 
   // STATUS BADGE
   Widget statusBadge(String status) {
-    Color color = getStatusColor(status);
+    final Color color = getStatusColor(status);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -528,7 +547,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                   Icons.keyboard_arrow_down,
                   color: accentTextColor,
                 ),
-                items: statuses.map((status) {
+                items: statuses.map((String status) {
                   return DropdownMenuItem<String>(
                     value: status,
                     child: Row(
@@ -555,10 +574,28 @@ class _ViewOrdersState extends State<ViewOrders> {
                 }).toList(),
                 onChanged: updatingOrderId == order.id
                     ? null
-                    : (newStatus) {
-                        if (newStatus != null &&
-                            newStatus != order.status &&
-                            order.id != null) {
+                    : (String? newStatus) {
+                        if (newStatus == null || order.id == null) {
+                          return;
+                        }
+                        final String? statusError =
+                            AppValidators.orderStatus(newStatus);
+                        if (statusError != null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                statusError,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                ),
+                              ),
+                              backgroundColor: dangerFillColor,
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                          return;
+                        }
+                        if (newStatus != order.status) {
                           updateStatus(
                             order.id!,
                             newStatus,
@@ -581,7 +618,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                     color: accentTextColor,
                   ),
                 ),
-                SizedBox(width: 9),
+                const SizedBox(width: 9),
                 Text(
                   'Updating status...',
                   style: TextStyle(

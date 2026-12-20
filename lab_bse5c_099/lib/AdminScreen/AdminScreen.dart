@@ -8,6 +8,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../FirestoreCrud/ProductServices.dart';
 import '../FirestoreCrud/UserServices.dart';
 import '../Models/Product.dart';
+import '../Validators/AppValidators.dart';
 import 'AdminLoginScreen.dart';
 import 'FeedbackNewsScreen.dart';
 import 'StockManagementScreen.dart';
@@ -202,25 +203,25 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
   // ==================== ADD / EDIT FORM ====================
 
   Future<void> showProductDialog({Product? product}) async {
-    final nameController =
+    final TextEditingController nameController =
         TextEditingController(text: product?.name ?? '');
 
-    final priceController =
+    final TextEditingController priceController =
         TextEditingController(text: product?.price ?? '');
 
-    final imageController =
+    final TextEditingController imageController =
         TextEditingController(text: product?.image ?? '');
 
-    final stockController = TextEditingController(
+    final TextEditingController stockController = TextEditingController(
       text: product?.stock?.toString() ?? '',
     );
 
     String category = product?.category ?? 'Food';
 
-    final formKey = GlobalKey<FormState>();
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
     try {
-      final result = await showDialog<bool>(
+      final bool? result = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) {
@@ -250,6 +251,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                     ),
                     child: Form(
                       key: formKey,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,8 +279,9 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                             clipBehavior: Clip.antiAlias,
                             child: ValueListenableBuilder<TextEditingValue>(
                               valueListenable: imageController,
-                              builder: (context, value, child) {
-                                final imagePath = value.text.trim();
+                              builder: (BuildContext context,
+                                  TextEditingValue value, Widget? child) {
+                                final String imagePath = value.text.trim();
 
                                 if (imagePath.isEmpty) {
                                   return Column(
@@ -289,7 +292,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                                         size: 42,
                                         color: secondaryColor,
                                       ),
-                                      SizedBox(height: 8),
+                                      const SizedBox(height: 8),
                                       Text(
                                         'Image preview will appear here',
                                         style: TextStyle(
@@ -322,83 +325,109 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
 
                           TextFormField(
                             controller: imageController,
+                            keyboardType: TextInputType.text,
+                            textInputAction: TextInputAction.next,
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            inputFormatters: AppValidators.noSpaces,
+                            maxLength: 200,
                             decoration: InputDecoration(
                               labelText: 'Image Asset Path',
                               hintText:
                                   'assets/images/products/chicken_burger.png',
+                              counterText: '',
                               prefixIcon: const Icon(
                                 Icons.image_outlined,
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
+                              errorStyle: TextStyle(color: dangerColor),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: dangerColor),
+                              ),
+                              focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(
+                                  color: dangerColor,
+                                  width: 1.5,
+                                ),
+                              ),
                             ),
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return 'Enter product image path';
-                              }
-
-                              if (!value.trim().startsWith(
-                                  'assets/images/products/')) {
-                                return 'Enter a valid product asset path';
-                              }
-
-                              return null;
-                            },
+                            validator: AppValidators.productImagePath,
                           ),
 
                           const SizedBox(height: 18),
 
                           TextFormField(
                             controller: nameController,
+                            keyboardType: TextInputType.text,
+                            textInputAction: TextInputAction.next,
+                            textCapitalization: TextCapitalization.words,
+                            maxLength: 80,
                             decoration: InputDecoration(
                               labelText: 'Product Name',
+                              counterText: '',
                               prefixIcon: const Icon(
                                 Icons.shopping_bag_outlined,
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
+                              errorStyle: TextStyle(color: dangerColor),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: dangerColor),
+                              ),
+                              focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(
+                                  color: dangerColor,
+                                  width: 1.5,
+                                ),
+                              ),
                             ),
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return 'Enter product name';
-                              }
-                              return null;
-                            },
+                            validator: AppValidators.productName,
                           ),
 
                           const SizedBox(height: 14),
 
                           TextFormField(
                             controller: priceController,
-                            keyboardType:
-                                const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
+                            // Prices are stored as strings and totals are
+                            // whole rupees, so no decimal keyboard/input.
+                            keyboardType: TextInputType.number,
+                            textInputAction: product == null
+                                ? TextInputAction.next
+                                : TextInputAction.done,
+                            inputFormatters: AppValidators.digitsOnly,
+                            maxLength: 7,
                             decoration: InputDecoration(
                               labelText: 'Product Price',
+                              hintText: 'e.g. 250',
+                              helperText: 'Whole rupees only (e.g. 250)',
+                              counterText: '',
                               prefixIcon: const Icon(
                                 Icons.payments_outlined,
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
+                              errorStyle: TextStyle(color: dangerColor),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: dangerColor),
+                              ),
+                              focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(
+                                  color: dangerColor,
+                                  width: 1.5,
+                                ),
+                              ),
                             ),
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return 'Enter product price';
-                              }
-
-                              final price =
-                                  double.tryParse(value.trim());
-
-                              if (price == null || price <= 0) {
-                                return 'Enter a valid price';
-                              }
-
-                              return null;
-                            },
+                            validator: AppValidators.price,
                           ),
 
                           // Stock quantity is only asked when adding a
@@ -410,38 +439,43 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                             TextFormField(
                               controller: stockController,
                               keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.done,
+                              inputFormatters: AppValidators.digitsOnly,
+                              maxLength: 6,
                               decoration: InputDecoration(
                                 labelText: 'Stock Quantity',
                                 hintText: 'e.g. 20',
                                 helperText:
                                     'How many are available to sell',
+                                counterText: '',
                                 prefixIcon: const Icon(
                                   Icons.inventory_2_outlined,
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
                                 ),
+                                errorStyle: TextStyle(color: dangerColor),
+                                errorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide:
+                                      BorderSide(color: dangerColor),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  borderSide: BorderSide(
+                                    color: dangerColor,
+                                    width: 1.5,
+                                  ),
+                                ),
                               ),
-                              validator: (value) {
-                                final text = value?.trim() ?? '';
-
-                                if (text.isEmpty) {
-                                  return 'Enter stock quantity';
-                                }
-
-                                final stock = int.tryParse(text);
-
-                                if (stock == null || stock < 0) {
-                                  return 'Enter a whole number, 0 or more';
-                                }
-
-                                return null;
-                              },
-                              ),
+                              validator: AppValidators.stockQuantity,
+                            ),
                           ],
 
                           const SizedBox(height: 14),
 
+                          // No validator/live error here: category always
+                          // holds a valid default selection.
                           DropdownButtonFormField<String>(
                             value: category,
                             style: TextStyle(color: textColor),
@@ -457,25 +491,25 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            items: [
-                              DropdownMenuItem(
+                            items: <DropdownMenuItem<String>>[
+                              DropdownMenuItem<String>(
                                 value: 'Food',
                                 child: Text('Food', style: TextStyle(color: textColor)),
                               ),
-                              DropdownMenuItem(
+                              DropdownMenuItem<String>(
                                 value: 'Stationery',
                                 child: Text('Stationery', style: TextStyle(color: textColor)),
                               ),
-                              DropdownMenuItem(
+                              DropdownMenuItem<String>(
                                 value: 'Drinks',
                                 child: Text('Drinks', style: TextStyle(color: textColor)),
                               ),
-                              DropdownMenuItem(
+                              DropdownMenuItem<String>(
                                 value: 'Other',
                                 child: Text('Other', style: TextStyle(color: textColor)),
                               ),
                             ],
-                            onChanged: (value) {
+                            onChanged: (String? value) {
                               if (value != null) {
                                 setDialogState(() {
                                   category = value;
@@ -529,10 +563,10 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
       );
 
       if (result == true) {
-        final productId = product?.id ??
+        final String productId = product?.id ??
             DateTime.now().millisecondsSinceEpoch.toString();
 
-        final updatedProduct = Product(
+        final Product updatedProduct = Product(
           id: productId,
           name: nameController.text.trim(),
           price: priceController.text.trim(),

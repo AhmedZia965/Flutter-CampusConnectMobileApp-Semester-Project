@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart' as auth;
 import '../FirestoreCrud/UserServices.dart';
 import 'LandingPage.dart';
 import '../Models/User.dart';
+import '../Validators/AppValidators.dart';
 
 class MyProfileScreen extends StatefulWidget {
   final User userData;
@@ -163,68 +164,140 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
   // CHANGE PASSWORD
   Future<void> changePassword() async {
-    final currentPasswordController = TextEditingController();
-    final newPasswordController = TextEditingController();
-    final confirmPasswordController = TextEditingController();
+    final TextEditingController currentPasswordController =
+        TextEditingController();
+    final TextEditingController newPasswordController =
+        TextEditingController();
+    final TextEditingController confirmPasswordController =
+        TextEditingController();
+    final GlobalKey<FormState> passwordFormKey = GlobalKey<FormState>();
+    final GlobalKey<FormFieldState<String>> newPasswordKey =
+        GlobalKey<FormFieldState<String>>();
+    final GlobalKey<FormFieldState<String>> confirmPasswordKey =
+        GlobalKey<FormFieldState<String>>();
+
+    // Shared decoration for the three password fields, with the same
+    // error borders as the rest of the profile form.
+    InputDecoration passwordDecoration(String label) {
+      return InputDecoration(
+        labelText: label,
+        counterText: '',
+        filled: true,
+        fillColor: backgroundColor,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: borderColor),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: borderColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: accentTextColor, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: dangerColor),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: dangerColor, width: 1.5),
+        ),
+      );
+    }
 
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('Change Password'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: currentPasswordController,
-                  obscureText: true,
-                  style: TextStyle(color: context.palette.text),
-                  decoration: InputDecoration(
-                    labelText: 'Current Password',
-                    filled: true,
-                    fillColor: backgroundColor,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: borderColor),
-                    ),
+          content: Form(
+            key: passwordFormKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: currentPasswordController,
+                    obscureText: true,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.password],
+                    maxLength: 128,
+                    style: TextStyle(color: context.palette.text),
+                    decoration: passwordDecoration('Current Password'),
+                    validator: AppValidators.loginPassword,
+                    onChanged: (String value) {
+                      // "New must differ from current" depends on this
+                      // field, so revalidate it live once entered.
+                      final FormFieldState<String>? newState =
+                          newPasswordKey.currentState;
+                      if (newPasswordController.text.isNotEmpty ||
+                          (newState?.hasError ?? false)) {
+                        newState?.validate();
+                      }
+                    },
                   ),
-                ),
 
-                const SizedBox(height: 12),
+                  const SizedBox(height: 12),
 
-                TextField(
-                  controller: newPasswordController,
-                  obscureText: true,
-                  style: TextStyle(color: context.palette.text),
-                  decoration: InputDecoration(
-                    labelText: 'New Password',
-                    filled: true,
-                    fillColor: backgroundColor,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: borderColor),
-                    ),
+                  TextFormField(
+                    key: newPasswordKey,
+                    controller: newPasswordController,
+                    obscureText: true,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.newPassword],
+                    maxLength: 128,
+                    style: TextStyle(color: context.palette.text),
+                    decoration: passwordDecoration('New Password'),
+                    validator: (String? value) {
+                      final String? strongError =
+                          AppValidators.strongPassword(value);
+                      if (strongError != null) {
+                        return strongError;
+                      }
+                      if (value == currentPasswordController.text) {
+                        return 'New password must be different from '
+                            'current password.';
+                      }
+                      return null;
+                    },
+                    onChanged: (String value) {
+                      final FormFieldState<String>? confirmState =
+                          confirmPasswordKey.currentState;
+                      if (confirmPasswordController.text.isNotEmpty ||
+                          (confirmState?.hasError ?? false)) {
+                        confirmState?.validate();
+                      }
+                    },
                   ),
-                ),
 
-                const SizedBox(height: 12),
+                  const SizedBox(height: 12),
 
-                TextField(
-                  controller: confirmPasswordController,
-                  obscureText: true,
-                  style: TextStyle(color: context.palette.text),
-                  decoration: InputDecoration(
-                    labelText: 'Confirm New Password',
-                    filled: true,
-                    fillColor: backgroundColor,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: borderColor),
+                  TextFormField(
+                    key: confirmPasswordKey,
+                    controller: confirmPasswordController,
+                    obscureText: true,
+                    textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.newPassword],
+                    maxLength: 128,
+                    style: TextStyle(color: context.palette.text),
+                    decoration:
+                        passwordDecoration('Confirm New Password'),
+                    validator: (String? value) =>
+                        AppValidators.confirmPassword(
+                      value,
+                      newPasswordController.text,
                     ),
+                    onFieldSubmitted: (String value) {
+                      if (passwordFormKey.currentState!.validate()) {
+                        Navigator.pop(dialogContext, true);
+                      }
+                    },
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           actions: [
@@ -240,7 +313,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
             ElevatedButton(
               onPressed: () {
-                Navigator.pop(dialogContext, true);
+                // Stay in the dialog showing live errors until valid.
+                if (passwordFormKey.currentState!.validate()) {
+                  Navigator.pop(dialogContext, true);
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: accentColor,
@@ -262,53 +338,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
     final currentPassword = currentPasswordController.text;
     final newPassword = newPasswordController.text;
-    final confirmPassword = confirmPasswordController.text;
 
     currentPasswordController.dispose();
     newPasswordController.dispose();
     confirmPasswordController.dispose();
-
-    if (currentPassword.isEmpty ||
-        newPassword.isEmpty ||
-        confirmPassword.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill all password fields.'),
-        ),
-      );
-      return;
-    }
-
-    if (newPassword.length < 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'New password must be at least 6 characters.',
-          ),
-        ),
-      );
-      return;
-    }
-
-    if (newPassword != confirmPassword) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('New passwords do not match.'),
-        ),
-      );
-      return;
-    }
-
-    if (currentPassword == newPassword) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'New password must be different from current password.',
-          ),
-        ),
-      );
-      return;
-    }
 
     try {
       final user = auth.FirebaseAuth.instance.currentUser;
@@ -477,6 +510,19 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
           color: borderColor,
         ),
       ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(
+          color: dangerColor,
+        ),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(
+          color: dangerColor,
+          width: 1.5,
+        ),
+      ),
     );
   }
 
@@ -557,6 +603,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
           child: Form(
             key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
 
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -730,6 +777,11 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       TextFormField(
                         controller: nameController,
                         readOnly: !isNameEditing,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.name],
+                        inputFormatters: AppValidators.nameOnly,
+                        maxLength: 60,
                         style: TextStyle(color: context.palette.text),
                         decoration: inputDecoration(
                           Icons.person_outline,
@@ -741,14 +793,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                               });
                             },
                           ),
-                        ),
-                        validator: (value) {
-                          if (value == null ||
-                              value.trim().isEmpty) {
-                            return 'Enter your name';
-                          }
-                          return null;
-                        },
+                        ).copyWith(counterText: ''),
+                        validator: AppValidators.personName,
                       ),
 
                       const SizedBox(height: 20),
@@ -756,9 +802,13 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       // EMAIL
                       fieldLabel('Email Address'),
 
+                      // Read-only account email: intentionally not
+                      // form-validated (cannot be edited here, so a
+                      // validator could only block unrelated saves).
                       TextFormField(
                         initialValue: widget.userData.email,
                         readOnly: true,
+                        autofillHints: const [AutofillHints.email],
                         style: TextStyle(color: context.palette.text),
                         keyboardType: TextInputType.emailAddress,
                         decoration: inputDecoration(
@@ -771,9 +821,14 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       // PHONE
                       fieldLabel('Phone Number'),
 
+                      // Read-only account phone: same reasoning as
+                      // the email field above.
                       TextFormField(
                         initialValue: widget.userData.phone,
                         readOnly: true,
+                        autofillHints: const [
+                          AutofillHints.telephoneNumber,
+                        ],
                         style: TextStyle(color: context.palette.text),
                         keyboardType: TextInputType.phone,
                         decoration: inputDecoration(
@@ -804,6 +859,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
                       DropdownButtonFormField<String>(
                         value: selectedSemester,
+                        // No validator: the selection always defaults
+                        // to a valid semester (1-8), so there is
+                        // nothing to nag about live.
                         style: TextStyle(color: context.palette.text),
                         dropdownColor: cardColor,
                         iconEnabledColor: accentTextColor,
@@ -851,10 +909,15 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       TextFormField(
                         controller: dobController,
                         readOnly: !isDobEditing,
+                        keyboardType: TextInputType.datetime,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: const [AutofillHints.birthday],
+                        inputFormatters: AppValidators.dobOnly,
+                        maxLength: 10,
                         style: TextStyle(color: context.palette.text),
                         decoration: inputDecoration(
                           Icons.calendar_month_outlined,
-                          hint: 'Date of Birth',
+                          hint: 'DD/MM/YYYY',
                           suffixIcon: editButton(
                             isEditing: isDobEditing,
                             onPressed: () {
@@ -863,14 +926,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                               });
                             },
                           ),
-                        ),
-                        validator: (value) {
-                          if (value == null ||
-                              value.trim().isEmpty) {
-                            return 'Enter your date of birth';
-                          }
-                          return null;
-                        },
+                        ).copyWith(counterText: ''),
+                        validator: AppValidators.dateOfBirth,
                       ),
                     ],
                   ),

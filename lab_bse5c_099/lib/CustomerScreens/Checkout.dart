@@ -1,5 +1,7 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart'
+    show FilteringTextInputFormatter;
 
 import '../Theme/AppTheme.dart';
 import '../Theme/ThemeController.dart';
@@ -10,6 +12,7 @@ import '../FirestoreCrud/UserServices.dart';
 import '../FirestoreCrud/OrderServices.dart';
 import '../Models/Orders.dart';
 import 'HomeScreen.dart';
+import '../Validators/AppValidators.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final List<Map<String, String>> cartItems;
@@ -46,6 +49,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   final UserServices userServices = UserServices();
   final OrderServices orderServices = OrderServices();
+
+  // The only payment methods the radio group can select; placeOrder
+  // re-checks membership so an order can never carry anything else.
+  static const List<String> paymentMethods = [
+    'Cash on Delivery',
+    'JazzCash / Easypaisa',
+    'Bank Transfer',
+  ];
 
   String selectedPaymentMethod = 'Cash on Delivery';
 
@@ -94,6 +105,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   // ==================== PLACE ORDER ====================
 
   Future<void> placeOrder() async {
+    if (isPlacingOrder) {
+      return;
+    }
+
     if (widget.cartItems.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -104,6 +119,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
 
     if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    if (!paymentMethods.contains(selectedPaymentMethod)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a payment method.'),
+        ),
+      );
       return;
     }
 
@@ -404,6 +428,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
           child: Form(
             key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
 
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -709,7 +734,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       TextFormField(
                         controller: roomController,
                         enabled: !isPlacingOrder,
+                        textCapitalization:
+                            TextCapitalization.characters,
+                        textInputAction: TextInputAction.done,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(
+                            RegExp(r'[a-zA-Z0-9]'),
+                          ),
+                        ],
+                        maxLength: 4,
                         decoration: InputDecoration(
+                          counterText: '',
                           hintText: 'e.g. C321, S201, K120',
                           hintStyle: TextStyle(
                             color: secondaryColor,
@@ -758,17 +793,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             ),
                           ),
                         ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter your room number';
+                        validator: AppValidators.roomNumber,
+                        onFieldSubmitted: (String value) {
+                          if (!isPlacingOrder) {
+                            placeOrder();
                           }
-
-                          if (!RegExp(r'^[CcSsAaZzKk]\d{3}$')
-                              .hasMatch(value.trim())) {
-                            return 'Enter a valid room number (e.g. C321, S201, K120)';
-                          }
-
-                          return null;
                         },
                       ),
                     ],

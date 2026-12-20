@@ -659,21 +659,34 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
 
                 const SizedBox(height: 22),
 
-                // Search bar.
+                // Search bar. This is a live filter, not a submit
+                // form, so it is intentionally not form-validated:
+                // the query is capped, trimmed and sanitised, and
+                // matching uses literal contains() so special
+                // characters can never break it.
                 TextField(
                   controller: searchController,
-                  onChanged: (value) {
+                  maxLength: 60,
+                  textInputAction: TextInputAction.search,
+                  onChanged: (String value) {
                     setState(() {
-                      searchQuery = value;
+                      searchQuery = value
+                          .replaceAll(
+                            RegExp(r'[\x00-\x1F\x7F]'),
+                            '',
+                          )
+                          .trim()
+                          .replaceAll(RegExp(r'\s+'), ' ');
                     });
                   },
                   decoration: InputDecoration(
+                    counterText: '',
                     hintText: 'Search food, stationery...',
                     prefixIcon: Icon(
                       Icons.search,
                       color: accentTextColor,
                     ),
-                    suffixIcon: searchQuery.isNotEmpty
+                    suffixIcon: searchController.text.isNotEmpty
                         ? IconButton(
                             onPressed: () {
                               searchController.clear();

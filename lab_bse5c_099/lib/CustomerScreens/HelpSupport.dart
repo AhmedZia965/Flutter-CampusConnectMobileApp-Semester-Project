@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../FirestoreCrud/UserServices.dart';
+import '../Validators/AppValidators.dart';
 
 class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
@@ -33,10 +34,19 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   Color get backgroundColor => context.palette.background;
   Color get secondaryTextColor => context.palette.secondaryText;
   Color get cardColor => context.palette.card;
+  Color get borderColor => context.palette.border;
 
   final TextEditingController feedbackController = TextEditingController();
 
   bool isSubmitting = false;
+
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  // Live validity for the submit button: shared feedback rules
+  // (5-1000 chars) plus the existing 300-word cap.
+  bool get isFeedbackValid =>
+      AppValidators.feedback(feedbackController.text) == null &&
+      wordCount <= 300;
 
   int get wordCount {
     final text = feedbackController.text.trim();
@@ -55,14 +65,15 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   }
 
   Future<void> submitFeedback() async {
-    final feedback = feedbackController.text.trim();
-
-    if (feedback.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your feedback.')),
-      );
+    if (isSubmitting) {
       return;
     }
+
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final feedback = feedbackController.text.trim();
 
     if (wordCount > 300) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -285,19 +296,46 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               elevation: 0,
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Column(
+                child: Form(
+                  key: _formKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  child: Column(
                   children: [
-                    TextField(
+                    TextFormField(
                       controller: feedbackController,
                       maxLines: 4,
-                      onChanged: (_) {
+                      maxLength: 1000,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
+                      textCapitalization: TextCapitalization.sentences,
+                      validator: AppValidators.feedback,
+                      onChanged: (String value) {
                         setState(() {});
                       },
                       decoration: InputDecoration(
                         hintText: 'Write your feedback...',
+                        counterText: '',
                         filled: true,
                         fillColor: backgroundColor,
-                        border: OutlineInputBorder(),
+                        border: const OutlineInputBorder(),
+                        enabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: borderColor),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: BorderSide(
+                            color: accentTextColor,
+                            width: 1.5,
+                          ),
+                        ),
+                        errorBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: dangerColor),
+                        ),
+                        focusedErrorBorder: OutlineInputBorder(
+                          borderSide: BorderSide(
+                            color: dangerColor,
+                            width: 1.5,
+                          ),
+                        ),
                       ),
                     ),
 
@@ -306,7 +344,8 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: Text(
-                        '$wordCount/300 words',
+                        '$wordCount/300 words \u2022 '
+                        '${feedbackController.text.trim().length}/1000 characters',
                         style: TextStyle(
                           color: secondaryTextColor,
                           fontSize: 12,
@@ -319,8 +358,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed:
-                            isSubmitting ? null : submitFeedback,
+                        onPressed: (isSubmitting || !isFeedbackValid)
+                            ? null
+                            : submitFeedback,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: accentColor,
                           foregroundColor: onAccentColor,
@@ -344,6 +384,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                       ),
                     ),
                   ],
+                  ),
                 ),
               ),
             ),

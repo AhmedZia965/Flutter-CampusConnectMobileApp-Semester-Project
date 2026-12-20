@@ -14,6 +14,7 @@ import '../FirestoreCrud/UserServices.dart';
 import 'HomeScreen.dart';
 import '../AdminScreen/AdminLoginScreen.dart';
 import '../Models/User.dart';
+import '../Validators/AppValidators.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -59,52 +60,6 @@ class _LoginScreenState extends State<LoginScreen> {
     emailController.dispose();
     passwordController.dispose();
     super.dispose();
-  }
-
-  // EMAIL VALIDATION
-  String? validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Please enter your email address.';
-    }
-
-    String email = value.trim();
-
-    if (email.length > 254) {
-      return 'Email address is too long.';
-    }
-
-    if (email.contains(' ')) {
-      return 'Email cannot contain spaces.';
-    }
-
-    if (email.contains('..')) {
-      return 'Email cannot contain consecutive dots.';
-    }
-
-    final emailRegex = RegExp(
-      r'^[a-zA-Z0-9_%+-]+(?:\.[a-zA-Z0-9_%+-]+)*@'
-      r'[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?'
-      r'(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+$',
-    );
-
-    if (!emailRegex.hasMatch(email)) {
-      return 'Please enter a valid email address.';
-    }
-
-    return null;
-  }
-
-  // PASSWORD VALIDATION
-  String? validatePassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Please enter your password.';
-    }
-
-    if (value.length > 20) {
-      return 'Password cannot exceed 20 characters.';
-    }
-
-    return null;
   }
 
   InputDecoration inputDecoration(String hint, IconData icon) {
@@ -317,8 +272,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: emailController,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.email],
+                      inputFormatters: AppValidators.noSpaces,
                       maxLength: 254,
-                      validator: validateEmail,
+                      validator: AppValidators.email,
                       decoration: inputDecoration(
                         'University Email',
                         Icons.mail_outline,
@@ -341,11 +298,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: passwordController,
                       obscureText: true,
                       textInputAction: TextInputAction.done,
-                      validator: validatePassword,
+                      autofillHints: const [AutofillHints.password],
+                      maxLength: 128,
+                      validator: AppValidators.loginPassword,
                       decoration: inputDecoration(
                         'Password',
                         Icons.lock_outline,
-                      ),
+                      ).copyWith(counterText: ''),
                       onChanged: (value) {
                         if (message.isNotEmpty) {
                           setState(() {

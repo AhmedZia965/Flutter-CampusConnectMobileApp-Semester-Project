@@ -6,6 +6,7 @@ import '../FirestoreCrud/UserServices.dart';
 import '../Models/CampusNews.dart';
 import '../Theme/AppTheme.dart';
 import '../Theme/ThemeController.dart';
+import '../Validators/AppValidators.dart';
 
 /// Admin screen for uploading campus news. Published announcements
 /// appear live on the customer Campus News screen with their
@@ -78,8 +79,24 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(color: accentTextColor, width: 1.6),
       ),
+      errorStyle: TextStyle(color: dangerColor),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: dangerColor),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: dangerColor, width: 1.6),
+      ),
+      counterStyle: TextStyle(color: secondaryColor),
     );
   }
+
+  /// Live validity for enabling Publish; publishNews() still runs
+  /// form validate() as the final gate.
+  bool get isNewsFormValid =>
+      AppValidators.newsTitle(titleController.text) == null &&
+      AppValidators.newsBody(bodyController.text) == null;
 
   Future<void> publishNews() async {
     if (isPublishing) return;
@@ -441,6 +458,7 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
               ),
               child: Form(
                 key: formKey,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -491,7 +509,9 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
                     const SizedBox(height: 20),
                     TextFormField(
                       controller: titleController,
+                      keyboardType: TextInputType.text,
                       textInputAction: TextInputAction.next,
+                      maxLength: 150,
                       textCapitalization:
                           TextCapitalization.sentences,
                       style: TextStyle(color: textColor),
@@ -500,12 +520,7 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
                         hint: 'e.g. Library timings extended',
                         icon: Icons.title_outlined,
                       ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter a news title.';
-                        }
-                        return null;
-                      },
+                      validator: AppValidators.newsTitle,
                     ),
                     const SizedBox(height: 14),
                     TextFormField(
@@ -513,6 +528,8 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
                       minLines: 4,
                       maxLines: 8,
                       keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
+                      maxLength: 5000,
                       textCapitalization:
                           TextCapitalization.sentences,
                       style: TextStyle(color: textColor),
@@ -521,49 +538,54 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
                         hint: 'Write the announcement details...',
                         icon: Icons.article_outlined,
                       ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter the news details.';
-                        }
-                        return null;
-                      },
+                      validator: AppValidators.newsBody,
                     ),
                     const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton.icon(
-                        onPressed:
-                            isPublishing ? null : publishNews,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: accentColor,
-                          foregroundColor: onAccentColor,
-                          disabledBackgroundColor: borderColor,
-                          disabledForegroundColor: secondaryColor,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                    AnimatedBuilder(
+                      animation: Listenable.merge(<Listenable>[
+                        titleController,
+                        bodyController,
+                      ]),
+                      builder: (BuildContext context, Widget? child) {
+                        final bool canPublish =
+                            !isPublishing && isNewsFormValid;
+                        return SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: ElevatedButton.icon(
+                            onPressed: canPublish ? publishNews : null,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: accentColor,
+                              foregroundColor: onAccentColor,
+                              disabledBackgroundColor: borderColor,
+                              // Readable while disabled/invalid.
+                              disabledForegroundColor: textColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                            icon: isPublishing
+                                ? SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.4,
+                                      color: onAccentColor,
+                                    ),
+                                  )
+                                : const Icon(Icons.publish_outlined),
+                            label: Text(
+                              isPublishing
+                                  ? 'Publishing...'
+                                  : 'Publish News',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
+                            ),
                           ),
-                        ),
-                        icon: isPublishing
-                            ? SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.4,
-                                  color: onAccentColor,
-                                ),
-                              )
-                            : const Icon(Icons.publish_outlined),
-                        label: Text(
-                          isPublishing
-                              ? 'Publishing...'
-                              : 'Publish News',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
                   ],
                 ),

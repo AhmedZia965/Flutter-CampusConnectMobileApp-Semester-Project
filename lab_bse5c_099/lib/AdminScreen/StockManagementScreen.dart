@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../FirestoreCrud/ProductServices.dart';
 import '../FirestoreCrud/UserServices.dart';
 import '../Models/Product.dart';
 import '../Theme/AppTheme.dart';
 import '../Theme/ThemeController.dart';
+import '../Validators/AppValidators.dart';
 
 /// Admin-only screen for managing the stock quantity of every product.
 ///
@@ -90,13 +90,18 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
 
   // Tap-to-set dialog for entering an exact quantity.
   Future<void> showSetStockDialog(Product product) async {
-    final stockController = TextEditingController(
+    final TextEditingController stockController = TextEditingController(
       text: product.stock?.toString() ?? '',
     );
-    final formKey = GlobalKey<FormState>();
+    // Select the current quantity so typing replaces it straight away.
+    stockController.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: stockController.text.length,
+    );
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
     try {
-      final result = await showDialog<bool>(
+      final bool? result = await showDialog<bool>(
         context: context,
         builder: (dialogContext) {
           return AlertDialog(
@@ -119,6 +124,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
               ),
               child: Form(
                 key: formKey,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,31 +149,37 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                       controller: stockController,
                       autofocus: true,
                       keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      textInputAction: TextInputAction.done,
+                      inputFormatters: AppValidators.digitsOnly,
+                      maxLength: 6,
+                      onFieldSubmitted: (String value) {
+                        if (formKey.currentState!.validate()) {
+                          Navigator.pop(dialogContext, true);
+                        }
+                      },
                       decoration: InputDecoration(
                         labelText: 'Stock Quantity',
                         hintText: 'e.g. 20',
                         helperText: '0 shows the product as out of stock',
+                        counterText: '',
                         prefixIcon: const Icon(Icons.inventory_2_outlined),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
+                        errorStyle: TextStyle(color: dangerColor),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: dangerColor),
+                        ),
+                        focusedErrorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(
+                            color: dangerColor,
+                            width: 1.5,
+                          ),
+                        ),
                       ),
-                      validator: (value) {
-                        final text = value?.trim() ?? '';
-
-                        if (text.isEmpty) {
-                          return 'Enter stock quantity';
-                        }
-
-                        final stock = int.tryParse(text);
-
-                        if (stock == null || stock < 0) {
-                          return 'Enter a whole number, 0 or more';
-                        }
-
-                        return null;
-                      },
+                      validator: AppValidators.stockQuantity,
                     ),
                   ],
                 ),

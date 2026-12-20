@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'AdminScreen.dart';
 import '../CustomerScreens/login.dart';
+import '../Validators/AppValidators.dart';
 
 class AdminLoginScreen extends StatefulWidget {
   const AdminLoginScreen({super.key});
@@ -32,7 +33,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   Color get cardColor => context.palette.card;
   Color get appBarColor => context.palette.appBar;
 
-  final _formKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
@@ -40,45 +41,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   bool isLoading = false;
   bool isPasswordVisible = false;
 
-  // EMAIL VALIDATION
-  String? validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Please enter your email address.';
-    }
-
-    String email = value.trim();
-
-    if (email.length > 254) {
-      return 'Email address is too long.';
-    }
-
-    if (email.contains(' ') || email.contains('..')) {
-      return 'Please enter a valid email address.';
-    }
-
-    if (!RegExp(
-      r'^[a-zA-Z0-9]+([._%+-][a-zA-Z0-9]+)*@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$',
-    ).hasMatch(email)) {
-      return 'Please enter a valid email address.';
-    }
-
-    return null;
-  }
-
-  // PASSWORD VALIDATION
-  String? validatePassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Please enter your password.';
-    }
-
-    if (value.length > 128) {
-      return 'Password cannot exceed 128 characters.';
-    }
-
-    return null;
-  }
-
   Future<void> adminLogin() async {
+    if (isLoading) return;
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -251,9 +215,11 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     TextFormField(
                       controller: emailController,
                       keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const <String>[AutofillHints.email],
+                      inputFormatters: AppValidators.noSpaces,
                       maxLength: 254,
-                      onChanged: (value) {},
-                      validator: validateEmail,
+                      validator: AppValidators.email,
                       decoration: InputDecoration(
                         counterText: '',
                         hintText: 'Admin Email',
@@ -285,6 +251,18 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                             width: 1.5,
                           ),
                         ),
+                        errorStyle: TextStyle(color: dangerColor),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: dangerColor),
+                        ),
+                        focusedErrorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(
+                            color: dangerColor,
+                            width: 1.5,
+                          ),
+                        ),
                       ),
                     ),
 
@@ -294,14 +272,15 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     TextFormField(
                       controller: passwordController,
                       obscureText: !isPasswordVisible,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const <String>[AutofillHints.password],
                       maxLength: 128,
-                      onChanged: (value) {},
-                      onFieldSubmitted: (value) {
+                      onFieldSubmitted: (String value) {
                         if (!isLoading) {
                           adminLogin();
                         }
                       },
-                      validator: validatePassword,
+                      validator: AppValidators.loginPassword,
                       decoration: InputDecoration(
                         counterText: '',
                         hintText: 'Password',
@@ -343,6 +322,18 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide(
                             color: accentTextColor,
+                            width: 1.5,
+                          ),
+                        ),
+                        errorStyle: TextStyle(color: dangerColor),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: dangerColor),
+                        ),
+                        focusedErrorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(
+                            color: dangerColor,
                             width: 1.5,
                           ),
                         ),
