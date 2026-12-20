@@ -33,6 +33,13 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
   }
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
+  Color get onAccentColor => context.palette.onAccent;
+  Color get accentTextColor => context.palette.accentText;
+  Color get dangerColor => context.palette.danger;
+  Color get dangerFillColor => context.palette.dangerFill;
+  Color get warningColor => context.palette.warning;
+  Color get infoColor => context.palette.info;
+  Color get tealColor => context.palette.teal;
   Color get backgroundColor => context.palette.background;
   Color get textColor => context.palette.text;
   Color get secondaryColor => context.palette.secondaryText;
@@ -61,7 +68,7 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Unable to update alert: $error'),
-          backgroundColor: Colors.red,
+          backgroundColor: dangerFillColor,
         ),
       );
     }
@@ -119,7 +126,7 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Unable to add to cart: $error'),
-          backgroundColor: Colors.red,
+          backgroundColor: dangerFillColor,
         ),
       );
     }
@@ -249,7 +256,7 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
                                     notified
                                         ? Icons.notifications_active_outlined
                                         : Icons.notifications_none_outlined,
-                                    color: accentColor,
+                                    color: accentTextColor,
                                   ),
                                 ),
                                 const SizedBox(width: 12),
@@ -295,7 +302,7 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
                                     child: ElevatedButton.icon(
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: accentColor,
-                                        foregroundColor: Colors.white,
+                                        foregroundColor: onAccentColor,
                                         shape: RoundedRectangleBorder(
                                           borderRadius:
                                               BorderRadius.circular(10),

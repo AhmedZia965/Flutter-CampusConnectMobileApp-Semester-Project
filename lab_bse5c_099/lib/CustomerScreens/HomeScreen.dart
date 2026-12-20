@@ -31,6 +31,13 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with RouteAware {
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
+  Color get onAccentColor => context.palette.onAccent;
+  Color get accentTextColor => context.palette.accentText;
+  Color get dangerColor => context.palette.danger;
+  Color get dangerFillColor => context.palette.dangerFill;
+  Color get warningColor => context.palette.warning;
+  Color get infoColor => context.palette.info;
+  Color get tealColor => context.palette.teal;
   Color get backgroundColor => context.palette.background;
   Color get textColor => context.palette.text;
   Color get secondaryColor => context.palette.secondaryText;
@@ -281,7 +288,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Unable to set stock alert: $error'),
-          backgroundColor: Colors.red,
+          backgroundColor: dangerFillColor,
         ),
       );
     }
@@ -384,6 +391,9 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
 
       appBar: AppBar(
         backgroundColor: cardColor,
+        foregroundColor: primaryColor,
+        iconTheme: IconThemeData(color: primaryColor),
+        actionsIconTheme: IconThemeData(color: primaryColor),
         elevation: 0,
         scrolledUnderElevation: 0,
 
@@ -431,7 +441,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                     top: -7,
                     child: CircleAvatar(
                       radius: 9,
-                      backgroundColor: Colors.red,
+                      backgroundColor: dangerFillColor,
                       child: Text(
                         '$notifiedAlertCount',
                         style: const TextStyle(
@@ -467,8 +477,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                       backgroundColor: accentColor,
                       child: Text(
                         '${cartItems.length}',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: onAccentColor,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
@@ -658,7 +668,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                     hintText: 'Search food, stationery...',
                     prefixIcon: Icon(
                       Icons.search,
-                      color: accentColor,
+                      color: accentTextColor,
                     ),
                     suffixIcon: searchQuery.isNotEmpty
                         ? IconButton(
@@ -688,7 +698,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: accentColor,
+                        color: accentTextColor,
                         width: 1.5,
                       ),
                     ),
@@ -738,8 +748,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                               child: Icon(
                                 icon,
                                 color: isSelected
-                                    ? Colors.white
-                                    : accentColor,
+                                    ? onAccentColor
+                                    : accentTextColor,
                                 size: 29,
                               ),
                             ),
@@ -753,7 +763,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                                     ? FontWeight.bold
                                     : FontWeight.normal,
                                 color: isSelected
-                                    ? accentColor
+                                    ? accentTextColor
                                     : textColor,
                               ),
                             ),
@@ -789,7 +799,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                         },
                         child: Text(
                           'Clear',
-                          style: TextStyle(color: accentColor),
+                          style: TextStyle(color: accentTextColor),
                         ),
                       ),
                   ],
@@ -803,7 +813,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                     child: Padding(
                       padding: EdgeInsets.all(30),
                       child: CircularProgressIndicator(
-                        color: accentColor,
+                        color: accentTextColor,
                       ),
                     ),
                   )
@@ -818,7 +828,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                           onPressed: loadProducts,
                           child: Text(
                             'Retry',
-                            style: TextStyle(color: accentColor),
+                            style: TextStyle(color: accentTextColor),
                           ),
                         ),
                       ],
@@ -1005,10 +1015,10 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: product.isOutOfStock
-                    ? Colors.red
+                    ? dangerColor
                     : product.isLowStock
-                        ? Colors.orange.shade800
-                        : accentColor,
+                        ? warningColor
+                        : accentTextColor,
               ),
             ),
 
@@ -1023,7 +1033,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13,
-                      color: accentColor,
+                      color: accentTextColor,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -1035,7 +1045,8 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                         ? null
                         : () => requestStockAlert(product),
                     style: TextButton.styleFrom(
-                      foregroundColor: accentColor,
+                      foregroundColor: accentTextColor,
+                      disabledForegroundColor: secondaryColor,
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       minimumSize: const Size(0, 36),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1064,7 +1075,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                       padding: const EdgeInsets.all(3),
                       child: Icon(
                         Icons.add_circle,
-                        color: accentColor,
+                        color: accentTextColor,
                         size: 27,
                       ),
                     ),

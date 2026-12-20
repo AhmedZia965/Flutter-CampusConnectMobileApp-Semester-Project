@@ -18,6 +18,13 @@ class AdminLoginScreen extends StatefulWidget {
 class _AdminLoginScreenState extends State<AdminLoginScreen> {
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
+  Color get onAccentColor => context.palette.onAccent;
+  Color get accentTextColor => context.palette.accentText;
+  Color get dangerColor => context.palette.danger;
+  Color get dangerFillColor => context.palette.dangerFill;
+  Color get warningColor => context.palette.warning;
+  Color get infoColor => context.palette.info;
+  Color get tealColor => context.palette.teal;
   Color get backgroundColor => context.palette.background;
   Color get lightAccentColor => context.palette.lightAccent;
   Color get secondaryTextColor => context.palette.secondaryText;
@@ -212,7 +219,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       child: Icon(
                         Icons.admin_panel_settings,
                         size: 55,
-                        color: accentColor,
+                        color: accentTextColor,
                       ),
                     ),
 
@@ -254,7 +261,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         ),
                         prefixIcon: Icon(
                           Icons.mail_outline,
-                          color: accentColor,
+                          color: accentTextColor,
                         ),
                         filled: true,
                         fillColor: cardColor,
@@ -273,7 +280,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide(
-                            color: accentColor,
+                            color: accentTextColor,
                             width: 1.5,
                           ),
                         ),
@@ -302,7 +309,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         ),
                         prefixIcon: Icon(
                           Icons.lock_outline,
-                          color: accentColor,
+                          color: accentTextColor,
                         ),
                         suffixIcon: IconButton(
                           onPressed: () {
@@ -334,7 +341,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide(
-                            color: accentColor,
+                            color: accentTextColor,
                             width: 1.5,
                           ),
                         ),
@@ -352,6 +359,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: appBarColor,
                           foregroundColor: Colors.white,
+                          disabledBackgroundColor: appBarColor,
+                          disabledForegroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(9),
@@ -388,7 +397,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: accentColor,
+                          color: accentTextColor,
                         ),
                       ),
                     ),

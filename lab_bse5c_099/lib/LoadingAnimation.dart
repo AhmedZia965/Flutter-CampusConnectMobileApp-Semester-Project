@@ -30,6 +30,13 @@ class _SplashScreenState extends State<SplashScreen>
 
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
+  Color get onAccentColor => context.palette.onAccent;
+  Color get accentTextColor => context.palette.accentText;
+  Color get dangerColor => context.palette.danger;
+  Color get dangerFillColor => context.palette.dangerFill;
+  Color get warningColor => context.palette.warning;
+  Color get infoColor => context.palette.info;
+  Color get tealColor => context.palette.teal;
   Color get backgroundColor => context.palette.background;
   Color get lightAccentColor => context.palette.lightAccent;
   Color get secondaryTextColor => context.palette.secondaryText;
@@ -212,7 +219,7 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Icon(
                   Icons.school,
                   size: 55,
-                  color: accentColor,
+                  color: accentTextColor,
                 ),
               ),
 

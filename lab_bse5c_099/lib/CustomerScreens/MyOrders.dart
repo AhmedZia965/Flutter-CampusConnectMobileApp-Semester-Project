@@ -18,6 +18,13 @@ class MyOrdersScreen extends StatefulWidget {
 class _MyOrdersScreenState extends State<MyOrdersScreen> {
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
+  Color get onAccentColor => context.palette.onAccent;
+  Color get accentTextColor => context.palette.accentText;
+  Color get dangerColor => context.palette.danger;
+  Color get dangerFillColor => context.palette.dangerFill;
+  Color get warningColor => context.palette.warning;
+  Color get infoColor => context.palette.info;
+  Color get tealColor => context.palette.teal;
   Color get backgroundColor => context.palette.background;
   Color get cardColor => context.palette.card;
   Color get textColor => context.palette.text;
@@ -67,17 +74,17 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
   Color getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'completed':
-        return Colors.green;
+        return accentTextColor;
       case 'accepted':
-        return Colors.blue;
+        return infoColor;
       case 'preparing':
-        return Colors.orange;
+        return warningColor;
       case 'ready':
-        return Colors.teal;
+        return tealColor;
       case 'cancelled':
-        return Colors.red;
+        return dangerColor;
       default:
-        return Colors.amber.shade800;
+        return warningColor;
     }
   }
 
@@ -107,7 +114,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
             child: Icon(
               Icons.receipt_long_outlined,
               size: 48,
-              color: accentColor,
+              color: accentTextColor,
             ),
           ),
           const SizedBox(height: 22),
@@ -170,7 +177,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 ),
                 child: Icon(
                   Icons.receipt_long_outlined,
-                  color: accentColor,
+                  color: accentTextColor,
                 ),
               ),
               const SizedBox(width: 12),
@@ -327,7 +334,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 style: TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.bold,
-                  color: accentColor,
+                  color: accentTextColor,
                 ),
               ),
             ],
@@ -401,10 +408,12 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
       backgroundColor: backgroundColor,
       appBar: AppBar(
         backgroundColor: cardColor,
+        foregroundColor: primaryColor,
         elevation: 0,
         iconTheme: IconThemeData(
           color: primaryColor,
         ),
+        actionsIconTheme: IconThemeData(color: primaryColor),
         title: Text(
           'My Orders',
           style: TextStyle(
@@ -415,7 +424,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
       ),
       body: SafeArea(
         child: RefreshIndicator(
-          color: accentColor,
+          color: accentTextColor,
           onRefresh: refreshOrders,
           child: ListView(
             padding: const EdgeInsets.all(20),
@@ -447,7 +456,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                       padding: EdgeInsets.only(top: 80),
                       child: Center(
                         child: CircularProgressIndicator(
-                          color: accentColor,
+                          color: accentTextColor,
                         ),
                       ),
                     );
@@ -459,12 +468,13 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                       decoration: BoxDecoration(
                         color: cardColor,
                         borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: borderColor),
                       ),
                       child: Column(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.error_outline,
-                            color: Colors.red,
+                            color: dangerColor,
                             size: 45,
                           ),
                           const SizedBox(height: 12),

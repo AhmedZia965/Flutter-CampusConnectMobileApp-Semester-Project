@@ -20,6 +20,13 @@ class SignUpScreen extends StatefulWidget {
 class _SignUpScreenState extends State<SignUpScreen> {
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
+  Color get onAccentColor => context.palette.onAccent;
+  Color get accentTextColor => context.palette.accentText;
+  Color get dangerColor => context.palette.danger;
+  Color get dangerFillColor => context.palette.dangerFill;
+  Color get warningColor => context.palette.warning;
+  Color get infoColor => context.palette.info;
+  Color get tealColor => context.palette.teal;
   Color get backgroundColor => context.palette.background;
   Color get cardColor => context.palette.card;
   Color get textColor => context.palette.text;
@@ -200,15 +207,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (score <= 2) {
         passwordStrength = 'Weak';
         passwordStrengthValue = 0.25;
-        passwordStrengthColor = Colors.red;
+        passwordStrengthColor = dangerColor;
       } else if (score <= 4) {
         passwordStrength = 'Medium';
         passwordStrengthValue = 0.65;
-        passwordStrengthColor = Colors.orange;
+        passwordStrengthColor = warningColor;
       } else {
         passwordStrength = 'Strong';
         passwordStrengthValue = 1.0;
-        passwordStrengthColor = Colors.green;
+        passwordStrengthColor = accentTextColor;
       }
     });
   }
@@ -268,7 +275,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ),
       prefixIcon: Icon(
         icon,
-        color: accentColor,
+        color: accentTextColor,
         size: 21,
       ),
       filled: true,
@@ -288,18 +295,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(
-          color: accentColor,
+          color: accentTextColor,
           width: 1.5,
         ),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.red),
+        borderSide: BorderSide(color: dangerColor),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: Colors.red,
+        borderSide: BorderSide(
+          color: dangerColor,
           width: 1.5,
         ),
       ),
@@ -432,7 +439,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       child: Icon(
                         Icons.person_add_alt_1,
                         size: 42,
-                        color: accentColor,
+                        color: accentTextColor,
                       ),
                     ),
 
@@ -528,7 +535,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       dropdownColor: cardColor,
                       icon: Icon(
                         Icons.keyboard_arrow_down,
-                        color: accentColor,
+                        color: accentTextColor,
                       ),
                       items: List.generate(
                         8,
@@ -637,7 +644,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         message,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: isSuccess ? accentColor : Colors.red,
+                          color: isSuccess ? accentTextColor : dangerColor,
                           fontSize: 13,
                         ),
                       ),
@@ -652,20 +659,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         onPressed: isLoading ? null : createAccount,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: accentColor,
-                          foregroundColor: Colors.white,
-                          disabledBackgroundColor:
-                              accentColor.withOpacity(0.6),
+                          foregroundColor: onAccentColor,
+                          disabledBackgroundColor: accentColor,
+                          disabledForegroundColor: onAccentColor,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         child: isLoading
-                            ? const SizedBox(
+                            ? SizedBox(
                                 height: 22,
                                 width: 22,
                                 child: CircularProgressIndicator(
-                                  color: Colors.white,
+                                  color: onAccentColor,
                                   strokeWidth: 2.5,
                                 ),
                               )
@@ -702,7 +709,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             'Log In',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: accentColor,
+                              color: accentTextColor,
                             ),
                           ),
                         ),

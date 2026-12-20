@@ -18,13 +18,16 @@ class NewsScreen extends StatelessWidget {
     final lightAccentColor = context.palette.lightAccent;
     final cardColor = context.palette.card;
     final accentColor = context.palette.accent;
+    final accentTextColor = context.palette.accentText;
     return Scaffold(
       backgroundColor: backgroundColor,
 
       appBar: AppBar(
         backgroundColor: cardColor,
+        foregroundColor: primaryColor,
         elevation: 0,
         iconTheme: IconThemeData(color: primaryColor),
+        actionsIconTheme: IconThemeData(color: primaryColor),
         title: Text(
           'Campus News',
           style: TextStyle(
@@ -49,7 +52,7 @@ class NewsScreen extends StatelessWidget {
                 child: Icon(
                   Icons.newspaper_outlined,
                   size: 55,
-                  color: accentColor,
+                  color: accentTextColor,
                 ),
               ),
 

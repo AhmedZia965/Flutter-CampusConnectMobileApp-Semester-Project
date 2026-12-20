@@ -14,6 +14,8 @@ class LandingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final primaryColor = context.palette.primary;
     final accentColor = context.palette.accent;
+    final onAccentColor = context.palette.onAccent;
+    final accentTextColor = context.palette.accentText;
     final backgroundColor = context.palette.background;
     final cardColor = context.palette.card;
     final secondaryTextColor = context.palette.secondaryText;
@@ -52,7 +54,7 @@ class LandingPage extends StatelessWidget {
                   child: Icon(
                     Icons.school_rounded,
                     size: 65,
-                    color: accentColor,
+                    color: accentTextColor,
                   ),
                 ),
 
@@ -91,7 +93,7 @@ class LandingPage extends StatelessWidget {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: accentColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: onAccentColor,
                       elevation: 3,
                       shadowColor: accentColor.withValues(alpha: 0.25),
                       shape: RoundedRectangleBorder(
@@ -124,10 +126,10 @@ class LandingPage extends StatelessWidget {
                   height: 52,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: accentColor,
+                      foregroundColor: accentTextColor,
                       backgroundColor: cardColor,
                       side: BorderSide(
-                        color: accentColor,
+                        color: accentTextColor,
                         width: 1.3,
                       ),
                       shape: RoundedRectangleBorder(

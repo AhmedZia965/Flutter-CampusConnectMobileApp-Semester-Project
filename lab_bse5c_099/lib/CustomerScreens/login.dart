@@ -25,6 +25,13 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
+  Color get onAccentColor => context.palette.onAccent;
+  Color get accentTextColor => context.palette.accentText;
+  Color get dangerColor => context.palette.danger;
+  Color get dangerFillColor => context.palette.dangerFill;
+  Color get warningColor => context.palette.warning;
+  Color get infoColor => context.palette.info;
+  Color get tealColor => context.palette.teal;
   Color get backgroundColor => context.palette.background;
   Color get cardColor => context.palette.card;
   Color get textColor => context.palette.text;
@@ -109,7 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       prefixIcon: Icon(
         icon,
-        color: accentColor,
+        color: accentTextColor,
         size: 21,
       ),
       filled: true,
@@ -129,18 +136,18 @@ class _LoginScreenState extends State<LoginScreen> {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(
-          color: accentColor,
+          color: accentTextColor,
           width: 1.5,
         ),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.red),
+        borderSide: BorderSide(color: dangerColor),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: Colors.red,
+        borderSide: BorderSide(
+          color: dangerColor,
           width: 1.5,
         ),
       ),
@@ -277,7 +284,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Icon(
                         Icons.school,
                         size: 52,
-                        color: accentColor,
+                        color: accentTextColor,
                       ),
                     ),
 
@@ -359,7 +366,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         message,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: isSuccess ? accentColor : Colors.red,
+                          color: isSuccess ? accentTextColor : dangerColor,
                           fontSize: 13,
                         ),
                       ),
@@ -374,20 +381,20 @@ class _LoginScreenState extends State<LoginScreen> {
                         onPressed: isLoading ? null : login,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: accentColor,
-                          foregroundColor: Colors.white,
-                          disabledBackgroundColor:
-                              accentColor.withOpacity(0.6),
+                          foregroundColor: onAccentColor,
+                          disabledBackgroundColor: accentColor,
+                          disabledForegroundColor: onAccentColor,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         child: isLoading
-                            ? const SizedBox(
+                            ? SizedBox(
                                 height: 22,
                                 width: 22,
                                 child: CircularProgressIndicator(
-                                  color: Colors.white,
+                                  color: onAccentColor,
                                   strokeWidth: 2.5,
                                 ),
                               )
@@ -430,7 +437,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             'Sign Up',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: accentColor,
+                              color: accentTextColor,
                             ),
                           ),
                         ),
@@ -454,7 +461,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         'Admin Login',
                         style: TextStyle(
                           fontSize: 12,
-                          color: accentColor,
+                          color: accentTextColor,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

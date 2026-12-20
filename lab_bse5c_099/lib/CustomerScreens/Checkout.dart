@@ -26,6 +26,13 @@ class CheckoutScreen extends StatefulWidget {
 class _CheckoutScreenState extends State<CheckoutScreen> {
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
+  Color get onAccentColor => context.palette.onAccent;
+  Color get accentTextColor => context.palette.accentText;
+  Color get dangerColor => context.palette.danger;
+  Color get dangerFillColor => context.palette.dangerFill;
+  Color get warningColor => context.palette.warning;
+  Color get infoColor => context.palette.info;
+  Color get tealColor => context.palette.teal;
   Color get backgroundColor => context.palette.background;
   Color get textColor => context.palette.text;
   Color get secondaryColor => context.palette.secondaryText;
@@ -176,7 +183,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               children: [
                 Icon(
                   Icons.check_circle,
-                  color: accentColor,
+                  color: accentTextColor,
                   size: 65,
                 ),
                 const SizedBox(height: 15),
@@ -205,7 +212,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: accentColor,
+                    color: accentTextColor,
                     fontSize: 13,
                   ),
                 ),
@@ -215,7 +222,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: accentColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: onAccentColor,
                     ),
                     onPressed: () {
                       Navigator.pop(dialogContext);
@@ -247,7 +254,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(error.toString()),
-          backgroundColor: Colors.red,
+          backgroundColor: dangerFillColor,
         ),
       );
     } on FirebaseException catch (error) {
@@ -265,19 +272,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: Colors.red,
+          backgroundColor: dangerFillColor,
         ),
       );
     } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
+        SnackBar(
+          content: const Text(
             'Failed to place order. Your cart is saved. '
             'Please try again.',
           ),
-          backgroundColor: Colors.red,
+          backgroundColor: dangerFillColor,
         ),
       );
     } finally {
@@ -313,7 +320,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           children: [
             Icon(
               icon,
-              color: isSelected ? accentColor : secondaryColor,
+              color: isPlacingOrder
+                  ? secondaryColor
+                  : isSelected
+                      ? accentTextColor
+                      : secondaryColor,
               size: 25,
             ),
 
@@ -328,7 +339,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: textColor,
+                      color: isPlacingOrder
+                          ? secondaryColor
+                          : textColor,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -346,7 +359,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             Radio<String>(
               value: title,
               groupValue: selectedPaymentMethod,
-              activeColor: accentColor,
+              activeColor: accentTextColor,
               onChanged: isPlacingOrder
                   ? null
                   : (value) {
@@ -424,7 +437,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   children: [
                     Icon(
                       Icons.shopping_bag_outlined,
-                      color: accentColor,
+                      color: accentTextColor,
                       size: 22,
                     ),
                     const SizedBox(width: 9),
@@ -456,6 +469,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     decoration: BoxDecoration(
                       color: cardColor,
                       borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: borderColor),
                     ),
                     child: Column(
                       children: [
@@ -503,7 +517,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             ),
                             child: Icon(
                               Icons.shopping_bag_outlined,
-                              color: accentColor,
+                              color: accentTextColor,
                               size: 25,
                             ),
                           ),
@@ -542,7 +556,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           Text(
                             'Rs. $itemTotal',
                             style: TextStyle(
-                              color: accentColor,
+                              color: accentTextColor,
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
                             ),
@@ -560,7 +574,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   children: [
                     Icon(
                       Icons.receipt_long_outlined,
-                      color: accentColor,
+                      color: accentTextColor,
                       size: 22,
                     ),
                     SizedBox(width: 9),
@@ -634,7 +648,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
-                              color: accentColor,
+                              color: accentTextColor,
                             ),
                           ),
                         ],
@@ -651,7 +665,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   children: [
                     Icon(
                       Icons.local_shipping_outlined,
-                      color: accentColor,
+                      color: accentTextColor,
                       size: 22,
                     ),
                     SizedBox(width: 9),
@@ -702,7 +716,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           ),
                           prefixIcon: Icon(
                             Icons.meeting_room_outlined,
-                            color: accentColor,
+                            color: accentTextColor,
                           ),
                           filled: true,
                           fillColor: backgroundColor,
@@ -719,7 +733,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(11),
                             borderSide: BorderSide(
-                              color: accentColor,
+                              color: accentTextColor,
+                              width: 1.5,
+                            ),
+                          ),
+                          disabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(11),
+                            borderSide: BorderSide(
+                              color: borderColor,
+                            ),
+                          ),
+                          errorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(11),
+                            borderSide: BorderSide(
+                              color: dangerColor,
+                            ),
+                          ),
+                          focusedErrorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(11),
+                            borderSide: BorderSide(
+                              color: dangerColor,
                               width: 1.5,
                             ),
                           ),
@@ -749,7 +782,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   children: [
                     Icon(
                       Icons.payment_outlined,
-                      color: accentColor,
+                      color: accentTextColor,
                       size: 22,
                     ),
                     SizedBox(width: 9),
@@ -813,19 +846,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     onPressed: isPlacingOrder ? null : placeOrder,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: accentColor,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: Colors.grey,
+                      foregroundColor: onAccentColor,
+                      disabledBackgroundColor: accentColor,
+                      disabledForegroundColor: onAccentColor,
                       elevation: 2,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                     child: isPlacingOrder
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 23,
                             width: 23,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: onAccentColor,
                               strokeWidth: 2,
                             ),
                           )

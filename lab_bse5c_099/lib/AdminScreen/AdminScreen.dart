@@ -23,6 +23,13 @@ class AdminScreen extends StatefulWidget {
 class _AdminScreenState extends State<AdminScreen> with RouteAware {
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
+  Color get onAccentColor => context.palette.onAccent;
+  Color get accentTextColor => context.palette.accentText;
+  Color get dangerColor => context.palette.danger;
+  Color get dangerFillColor => context.palette.dangerFill;
+  Color get warningColor => context.palette.warning;
+  Color get infoColor => context.palette.info;
+  Color get tealColor => context.palette.teal;
   Color get backgroundColor => context.palette.background;
   Color get textColor => context.palette.text;
   Color get secondaryColor => context.palette.secondaryText;
@@ -209,7 +216,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                         ),
                         child: Icon(
                           Icons.feedback_outlined,
-                          color: accentColor,
+                          color: accentTextColor,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -255,13 +262,13 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                         .snapshots(),
                     builder: (context, snapshot) {
                       if (snapshot.hasError) {
-                        return const Center(
+                        return Center(
                           child: Padding(
-                            padding: EdgeInsets.all(20),
+                            padding: const EdgeInsets.all(20),
                             child: Text(
                               'Unable to load feedback. Check Firestore rules.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: Colors.red),
+                              style: TextStyle(color: dangerColor),
                             ),
                           ),
                         );
@@ -271,7 +278,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                           ConnectionState.waiting) {
                         return Center(
                           child: CircularProgressIndicator(
-                            color: accentColor,
+                            color: accentTextColor,
                           ),
                         );
                       }
@@ -358,7 +365,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                                             ? name[0].toUpperCase()
                                             : '?',
                                         style: TextStyle(
-                                          color: accentColor,
+                                          color: accentTextColor,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -513,11 +520,11 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                                   imagePath,
                                   fit: BoxFit.contain,
                                   errorBuilder: (context, error, stackTrace) {
-                                    return const Center(
+                                    return Center(
                                       child: Text(
                                         'Image not found. Check the asset path.',
                                         style: TextStyle(
-                                          color: Colors.red,
+                                          color: dangerColor,
                                         ),
                                       ),
                                     );
@@ -653,6 +660,10 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
 
                           DropdownButtonFormField<String>(
                             value: category,
+                            style: TextStyle(color: textColor),
+                            dropdownColor: cardColor,
+                            iconEnabledColor: accentTextColor,
+                            iconDisabledColor: secondaryColor,
                             decoration: InputDecoration(
                               labelText: 'Category',
                               prefixIcon: const Icon(
@@ -662,22 +673,22 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            items: const [
+                            items: [
                               DropdownMenuItem(
                                 value: 'Food',
-                                child: Text('Food'),
+                                child: Text('Food', style: TextStyle(color: textColor)),
                               ),
                               DropdownMenuItem(
                                 value: 'Stationery',
-                                child: Text('Stationery'),
+                                child: Text('Stationery', style: TextStyle(color: textColor)),
                               ),
                               DropdownMenuItem(
                                 value: 'Drinks',
-                                child: Text('Drinks'),
+                                child: Text('Drinks', style: TextStyle(color: textColor)),
                               ),
                               DropdownMenuItem(
                                 value: 'Other',
-                                child: Text('Other'),
+                                child: Text('Other', style: TextStyle(color: textColor)),
                               ),
                             ],
                             onChanged: (value) {
@@ -708,7 +719,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: accentColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: onAccentColor,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 12,
@@ -814,7 +825,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
+                backgroundColor: dangerFillColor,
                 foregroundColor: Colors.white,
               ),
               onPressed: () {
@@ -870,7 +881,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
+                backgroundColor: dangerFillColor,
                 foregroundColor: Colors.white,
               ),
               onPressed: () {
@@ -951,7 +962,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
       ),
 
       body: RefreshIndicator(
-        color: accentColor,
+        color: accentTextColor,
         onRefresh: loadProducts,
         child: ListView(
           padding: const EdgeInsets.all(18),
@@ -982,8 +993,9 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: primaryColor,
+                color: appBarColor,
                 borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: borderColor),
               ),
               child: Row(
                 children: [
@@ -1066,7 +1078,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                         color: lightAccentColor,
                         borderRadius: BorderRadius.circular(15),
                         border: Border.all(
-                          color: accentColor,
+                          color: accentTextColor,
                         ),
                       ),
                       child: Column(
@@ -1075,7 +1087,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                         children: [
                           Icon(
                             Icons.receipt_long_outlined,
-                            color: accentColor,
+                            color: accentTextColor,
                             size: 27,
                           ),
                           Column(
@@ -1094,7 +1106,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                                 'View customer orders',
                                 style: TextStyle(
                                   fontSize: 10,
-                                  color: secondaryColor,
+                                  color: textColor,
                                 ),
                               ),
                             ],
@@ -1127,7 +1139,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                         children: [
                           Icon(
                             Icons.feedback_outlined,
-                            color: accentColor,
+                            color: accentTextColor,
                             size: 27,
                           ),
                           Column(
@@ -1176,14 +1188,14 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                   color: lightAccentColor,
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(
-                    color: accentColor,
+                    color: accentTextColor,
                   ),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.inventory_2_outlined,
-                      color: accentColor,
+                      color: accentTextColor,
                       size: 27,
                     ),
                     const SizedBox(width: 12),
@@ -1204,7 +1216,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                             'Update quantity of all products',
                             style: TextStyle(
                               fontSize: 11,
-                              color: secondaryColor,
+                              color: textColor,
                             ),
                           ),
                         ],
@@ -1330,7 +1342,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                       selectedColor: accentColor,
                       backgroundColor: cardColor,
                       labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : textColor,
+                        color: isSelected ? onAccentColor : textColor,
                         fontWeight: FontWeight.w600,
                       ),
                       onSelected: (selected) {
@@ -1353,7 +1365,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                 padding: EdgeInsets.only(top: 80),
                 child: Center(
                   child: CircularProgressIndicator(
-                    color: accentColor,
+                    color: accentTextColor,
                   ),
                 ),
               )
@@ -1365,7 +1377,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                     Icon(
                       Icons.inventory_2_outlined,
                       size: 65,
-                      color: Colors.grey.shade400,
+                      color: secondaryColor,
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -1445,7 +1457,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                               child: Text(
                                 product.category,
                                 style: TextStyle(
-                                  color: accentColor,
+                                  color: accentTextColor,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1457,7 +1469,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                             Text(
                               product.price,
                               style: TextStyle(
-                                color: accentColor,
+                                color: accentTextColor,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                               ),
@@ -1477,9 +1489,9 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: product.isOutOfStock
-                                    ? Colors.red
+                                    ? dangerColor
                                     : product.isLowStock
-                                        ? Colors.orange.shade800
+                                        ? warningColor
                                         : secondaryColor,
                               ),
                             ),
@@ -1506,9 +1518,9 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                             onPressed: () {
                               deleteProduct(product);
                             },
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.delete_outline,
-                              color: Colors.red,
+                              color: dangerColor,
                             ),
                             tooltip: 'Delete',
                           ),
@@ -1527,7 +1539,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
           showProductDialog();
         },
         backgroundColor: accentColor,
-        foregroundColor: Colors.white,
+        foregroundColor: onAccentColor,
         elevation: 3,
         icon: const Icon(Icons.add),
         label: const Text(

@@ -28,6 +28,13 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
   }
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
+  Color get onAccentColor => context.palette.onAccent;
+  Color get accentTextColor => context.palette.accentText;
+  Color get dangerColor => context.palette.danger;
+  Color get dangerFillColor => context.palette.dangerFill;
+  Color get warningColor => context.palette.warning;
+  Color get infoColor => context.palette.info;
+  Color get tealColor => context.palette.teal;
   Color get backgroundColor => context.palette.background;
   Color get textColor => context.palette.text;
   Color get secondaryColor => context.palette.secondaryText;
@@ -177,7 +184,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: accentColor,
-                  foregroundColor: Colors.white,
+                  foregroundColor: onAccentColor,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 12,
@@ -246,8 +253,8 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
   }
 
   Color stockStatusColor(Product product) {
-    if (product.isOutOfStock) return Colors.red;
-    if (product.isLowStock) return Colors.orange.shade800;
+    if (product.isOutOfStock) return dangerColor;
+    if (product.isLowStock) return warningColor;
     return secondaryColor;
   }
 
@@ -322,7 +329,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                       child: Text(
                         product.category,
                         style: TextStyle(
-                          color: accentColor,
+                          color: accentTextColor,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -332,7 +339,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                     Text(
                       product.price,
                       style: TextStyle(
-                        color: accentColor,
+                        color: accentTextColor,
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
@@ -373,7 +380,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                     width: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: accentColor,
+                      color: accentTextColor,
                     ),
                   ),
                 )
@@ -425,7 +432,9 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                 child: Text(
                   stock == null ? 'Set Stock' : 'Set',
                   style: TextStyle(
-                    color: accentColor,
+                    color: isUpdating
+                        ? secondaryColor
+                        : accentTextColor,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -529,7 +538,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                             selectedColor: accentColor,
                             backgroundColor: cardColor,
                             labelStyle: TextStyle(
-                              color: isSelected ? Colors.white : textColor,
+                              color: isSelected ? onAccentColor : textColor,
                               fontWeight: FontWeight.w600,
                             ),
                             onSelected: (selected) {
@@ -549,6 +558,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                 decoration: BoxDecoration(
                   color: appBarColor,
                   borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: borderColor),
                 ),
                 child: Row(
                   children: [

@@ -23,6 +23,13 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   }
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
+  Color get onAccentColor => context.palette.onAccent;
+  Color get accentTextColor => context.palette.accentText;
+  Color get dangerColor => context.palette.danger;
+  Color get dangerFillColor => context.palette.dangerFill;
+  Color get warningColor => context.palette.warning;
+  Color get infoColor => context.palette.info;
+  Color get tealColor => context.palette.teal;
   Color get backgroundColor => context.palette.background;
   Color get secondaryTextColor => context.palette.secondaryText;
   Color get cardColor => context.palette.card;
@@ -114,7 +121,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Feedback submitted successfully!'),
+          content: Text('Feedback submitted successfully!', style: TextStyle(color: onAccentColor)),
           backgroundColor: accentColor,
         ),
       );
@@ -140,8 +147,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
 
       appBar: AppBar(
         backgroundColor: cardColor,
+        foregroundColor: primaryColor,
         elevation: 0,
         iconTheme: IconThemeData(color: primaryColor),
+        actionsIconTheme: IconThemeData(color: primaryColor),
         title: Text(
           'Help & Support',
           style: TextStyle(
@@ -238,7 +247,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   ListTile(
                     leading: Icon(
                       Icons.email_outlined,
-                      color: accentColor,
+                      color: accentTextColor,
                     ),
                     title: const Text('Email Support'),
                     subtitle: const Text(
@@ -249,7 +258,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   ListTile(
                     leading: Icon(
                       Icons.phone_outlined,
-                      color: accentColor,
+                      color: accentTextColor,
                     ),
                     title: Text('Phone Support'),
                     subtitle: Text('Contact campus support'),
@@ -314,18 +323,20 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                             isSubmitting ? null : submitFeedback,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: accentColor,
-                          foregroundColor: Colors.white,
+                          foregroundColor: onAccentColor,
+                          disabledBackgroundColor: accentColor,
+                          disabledForegroundColor: onAccentColor,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(
                             vertical: 13,
                           ),
                         ),
                         child: isSubmitting
-                            ? const SizedBox(
+                            ? SizedBox(
                                 height: 20,
                                 width: 20,
                                 child: CircularProgressIndicator(
-                                  color: Colors.white,
+                                  color: onAccentColor,
                                   strokeWidth: 2,
                                 ),
                               )
@@ -365,7 +376,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 8),
       child: ExpansionTile(
-        iconColor: accentColor,
+        iconColor: accentTextColor,
         collapsedIconColor: secondaryTextColor,
         title: Text(
           question,

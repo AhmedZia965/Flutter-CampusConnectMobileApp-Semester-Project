@@ -17,6 +17,13 @@ class ViewOrders extends StatefulWidget {
 class _ViewOrdersState extends State<ViewOrders> {
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
+  Color get onAccentColor => context.palette.onAccent;
+  Color get accentTextColor => context.palette.accentText;
+  Color get dangerColor => context.palette.danger;
+  Color get dangerFillColor => context.palette.dangerFill;
+  Color get warningColor => context.palette.warning;
+  Color get infoColor => context.palette.info;
+  Color get tealColor => context.palette.teal;
   Color get backgroundColor => context.palette.background;
   Color get cardColor => context.palette.card;
   Color get secondaryTextColor => context.palette.secondaryText;
@@ -118,7 +125,7 @@ class _ViewOrdersState extends State<ViewOrders> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Order status updated to $newStatus'),
+          content: Text('Order status updated to $newStatus', style: TextStyle(color: onAccentColor)),
           backgroundColor: accentColor,
           behavior: SnackBarBehavior.floating,
         ),
@@ -133,7 +140,7 @@ class _ViewOrdersState extends State<ViewOrders> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to update order status.'),
-          backgroundColor: Colors.red,
+          backgroundColor: dangerFillColor,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -169,11 +176,11 @@ class _ViewOrdersState extends State<ViewOrders> {
   Color getStatusColor(String status) {
     switch (status) {
       case 'Pending':
-        return Colors.orange;
+        return warningColor;
       case 'Completed':
-        return Colors.green;
+        return accentTextColor;
       case 'Cancelled':
-        return Colors.red;
+        return dangerColor;
       default:
         return secondaryTextColor;
     }
@@ -325,7 +332,7 @@ class _ViewOrdersState extends State<ViewOrders> {
             children: [
               Icon(
                 Icons.person_outline,
-                color: accentColor,
+                color: accentTextColor,
                 size: 20,
               ),
               const SizedBox(width: 9),
@@ -348,7 +355,7 @@ class _ViewOrdersState extends State<ViewOrders> {
             children: [
               Icon(
                 Icons.meeting_room_outlined,
-                color: accentColor,
+                color: accentTextColor,
                 size: 20,
               ),
               const SizedBox(width: 9),
@@ -369,7 +376,7 @@ class _ViewOrdersState extends State<ViewOrders> {
             children: [
               Icon(
                 Icons.payment_outlined,
-                color: accentColor,
+                color: accentTextColor,
                 size: 20,
               ),
               const SizedBox(width: 9),
@@ -413,7 +420,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                     ),
                     child: Icon(
                       Icons.fastfood_outlined,
-                      color: accentColor,
+                      color: accentTextColor,
                       size: 16,
                     ),
                   ),
@@ -470,7 +477,7 @@ class _ViewOrdersState extends State<ViewOrders> {
               Text(
                 'Rs. ${order.totalAmount}',
                 style: TextStyle(
-                  color: accentColor,
+                  color: accentTextColor,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -512,9 +519,12 @@ class _ViewOrdersState extends State<ViewOrders> {
                   ),
                 ),
                 isExpanded: true,
+                dropdownColor: cardColor,
+                style: TextStyle(color: primaryColor, fontSize: 13),
+                iconDisabledColor: secondaryTextColor,
                 icon: Icon(
                   Icons.keyboard_arrow_down,
-                  color: accentColor,
+                  color: accentTextColor,
                 ),
                 items: statuses.map((status) {
                   return DropdownMenuItem<String>(
@@ -566,7 +576,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                   width: 15,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: accentColor,
+                    color: accentTextColor,
                   ),
                 ),
                 SizedBox(width: 9),
@@ -620,7 +630,7 @@ class _ViewOrdersState extends State<ViewOrders> {
         child: isLoading
             ? Center(
                 child: CircularProgressIndicator(
-                  color: accentColor,
+                  color: accentTextColor,
                 ),
               )
             : errorMessage != null
@@ -630,9 +640,9 @@ class _ViewOrdersState extends State<ViewOrders> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.error_outline,
-                            color: Colors.red,
+                            color: dangerColor,
                             size: 48,
                           ),
                           const SizedBox(height: 12),
@@ -650,7 +660,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                             label: const Text('Try Again'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: accentColor,
-                              foregroundColor: Colors.white,
+                              foregroundColor: onAccentColor,
                             ),
                           ),
                         ],
@@ -659,7 +669,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                   )
                 : RefreshIndicator(
                     onRefresh: loadOrders,
-                    color: accentColor,
+                    color: accentTextColor,
                     child: ListView(
                       padding: const EdgeInsets.all(18),
                       children: [
@@ -712,21 +722,21 @@ class _ViewOrdersState extends State<ViewOrders> {
                                 'Pending',
                                 pendingOrders,
                                 Icons.pending_actions,
-                                Colors.orange,
+                                warningColor,
                               ),
                               const SizedBox(width: 8),
                               counterCard(
                                 'Completed',
                                 completedOrders,
                                 Icons.task_alt,
-                                Colors.green,
+                                accentTextColor,
                               ),
                               const SizedBox(width: 8),
                               counterCard(
                                 'Cancelled',
                                 cancelledOrders,
                                 Icons.cancel_outlined,
-                                Colors.red,
+                                dangerColor,
                               ),
                             ],
                           ),
@@ -786,7 +796,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                                   backgroundColor: cardColor,
                                   labelStyle: TextStyle(
                                     color: isSelected
-                                        ? Colors.white
+                                        ? onAccentColor
                                         : secondaryTextColor,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
@@ -829,7 +839,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                                 Icon(
                                   Icons.receipt_long_outlined,
                                   size: 50,
-                                  color: Colors.grey.shade400,
+                                  color: secondaryTextColor,
                                 ),
                                 const SizedBox(height: 14),
                                 Text(
