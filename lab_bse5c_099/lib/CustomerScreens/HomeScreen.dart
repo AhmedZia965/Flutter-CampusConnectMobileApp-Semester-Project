@@ -332,15 +332,12 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     }
 
     try {
-      debugPrint('Logged-in UID: ${user.uid}');
 
       User? userData = await userServices.getUser(user.uid);
 
       if (!mounted) return;
 
       if (userData != null) {
-        debugPrint('User name: ${userData.name}');
-        debugPrint('User email: ${userData.email}');
 
         Navigator.push(
           context,

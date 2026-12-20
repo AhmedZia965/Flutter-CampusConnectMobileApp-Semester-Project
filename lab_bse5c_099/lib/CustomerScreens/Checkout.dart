@@ -250,12 +250,33 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           backgroundColor: Colors.red,
         ),
       );
+    } on FirebaseException catch (error) {
+      if (!mounted) return;
+
+      // The transaction is all-or-nothing, so on failure no order was
+      // saved, no stock changed and the cart is still intact.
+      final message = error.code == 'permission-denied'
+          ? 'Order could not be placed because of database permissions. '
+              'Your cart is saved. Please try again later or contact '
+              'the admin.'
+          : 'Order could not be placed. Your cart is saved. '
+              'Please check your connection and try again.';
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.red,
+        ),
+      );
     } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to place order: $error'),
+        const SnackBar(
+          content: Text(
+            'Failed to place order. Your cart is saved. '
+            'Please try again.',
+          ),
           backgroundColor: Colors.red,
         ),
       );

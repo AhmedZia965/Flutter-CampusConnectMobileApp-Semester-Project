@@ -171,10 +171,6 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (userData != null) {
-        debugPrint('Name: ${userData.name}');
-        debugPrint('Email: ${userData.email}');
-        debugPrint('Phone: ${userData.phone}');
-        debugPrint('Date of Birth: ${userData.dob}');
 
         Navigator.pushAndRemoveUntil(
           context,

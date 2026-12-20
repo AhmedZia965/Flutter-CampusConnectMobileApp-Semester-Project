@@ -89,15 +89,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
       String uid = userCredential.user!.uid;
 
-      debugPrint('AUTH UID: $uid');
-
       DocumentSnapshot adminDoc = await FirebaseFirestore.instance
           .collection('admins')
           .doc(uid)
           .get();
 
       debugPrint('ADMIN DOCUMENT EXISTS: ${adminDoc.exists}');
-      debugPrint('ADMIN DOCUMENT DATA: ${adminDoc.data()}');
 
       if (adminDoc.exists && adminDoc.get('role') == 'admin') {
         debugPrint('ADMIN LOGIN SUCCESSFUL');
