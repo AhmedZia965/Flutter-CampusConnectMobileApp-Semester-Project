@@ -19,8 +19,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Headings, icons and strong text on card/background surfaces.
   final Color primary;
 
-  /// App bars, the welcome banner and other always-dark surfaces that carry
-  /// white text in both themes.
+  /// App bars and other always-dark surfaces that carry white text in
+  /// both themes. Cards and banners use [card] so their body follows
+  /// the theme instead.
   final Color appBar;
 
   final Color accent;

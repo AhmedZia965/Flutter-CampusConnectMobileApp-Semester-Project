@@ -994,7 +994,8 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: appBarColor,
+                // Summary body follows the theme like other cards.
+                color: cardColor,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: borderColor),
               ),
@@ -1003,37 +1004,37 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.12),
+                      color: lightAccentColor,
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.24),
+                        color: borderColor,
                       ),
                       borderRadius: BorderRadius.circular(13),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.inventory_2_outlined,
-                      color: Color(0xFF6EE7B7),
+                      color: accentTextColor,
                       size: 30,
                     ),
                   ),
 
                   const SizedBox(width: 16),
 
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Total Products',
                           style: TextStyle(
-                            color: Colors.white70,
+                            color: secondaryColor,
                             fontSize: 13,
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
                           'Products in inventory',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: textColor,
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1044,8 +1045,8 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
 
                   Text(
                     '${products.length}',
-                    style: const TextStyle(
-                      color: Color(0xFF6EE7B7),
+                    style: TextStyle(
+                      color: accentTextColor,
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1238,7 +1239,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
 
             const SizedBox(height: 12),
 
-            // ==================== DARK LOGOUT BUTTON ====================
+            // ==================== LOGOUT BUTTON ====================
 
             InkWell(
               onTap: logout,
@@ -1250,20 +1251,20 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                   vertical: 14,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF27272A),
+                  color: cardColor,
                   borderRadius: BorderRadius.circular(13),
                   border: Border.all(
-                    color: const Color(0xFF3F3F46),
+                    color: borderColor,
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.logout,
-                      color: Colors.white,
+                      color: dangerColor,
                       size: 22,
                     ),
-                    SizedBox(width: 12),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1271,16 +1272,16 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                           Text(
                             'Logout',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: textColor,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             ),
                           ),
-                          SizedBox(height: 2),
+                          const SizedBox(height: 2),
                           Text(
                             'Sign out from admin account',
                             style: TextStyle(
-                              color: Colors.white70,
+                              color: secondaryColor,
                               fontSize: 11,
                             ),
                           ),
@@ -1289,7 +1290,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                     ),
                     Icon(
                       Icons.arrow_forward_ios,
-                      color: Colors.white70,
+                      color: secondaryColor,
                       size: 15,
                     ),
                   ],

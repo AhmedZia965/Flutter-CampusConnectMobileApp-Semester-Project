@@ -558,7 +558,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: appBarColor,
+                  color: cardColor,
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: borderColor),
                 ),
@@ -566,7 +566,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                   children: [
                     Icon(
                       Icons.inventory_2_outlined,
-                      color: accentColor,
+                      color: accentTextColor,
                       size: 28,
                     ),
                     const SizedBox(width: 14),
@@ -575,8 +575,8 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                         selectedCategory == 'All'
                             ? '${filteredProducts.length} products'
                             : '${filteredProducts.length} $selectedCategory products',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: textColor,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
@@ -586,8 +586,8 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                       '$outOfStockCount out of stock',
                       style: TextStyle(
                         color: outOfStockCount > 0
-                            ? Colors.red.shade300
-                            : Colors.white70,
+                            ? dangerColor
+                            : secondaryColor,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),

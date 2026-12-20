@@ -358,18 +358,18 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       child: ElevatedButton(
                         onPressed: isLoading ? null : adminLogin,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: appBarColor,
-                          foregroundColor: Colors.white,
-                          disabledBackgroundColor: appBarColor,
-                          disabledForegroundColor: Colors.white,
+                          backgroundColor: accentColor,
+                          foregroundColor: onAccentColor,
+                          disabledBackgroundColor: accentColor,
+                          disabledForegroundColor: onAccentColor,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(9),
                           ),
                         ),
                         child: isLoading
-                            ? const CircularProgressIndicator(
-                                color: Colors.white,
+                            ? CircularProgressIndicator(
+                                color: onAccentColor,
                               )
                             : const Text(
                                 'Log In',

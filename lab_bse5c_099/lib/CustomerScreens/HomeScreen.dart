@@ -609,10 +609,10 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   width: double.infinity,
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
-                    color: appBarColor,
+                    // Banner body follows the theme: light card in light
+                    // mode, dark card in dark mode, border visible in both.
+                    color: cardColor,
                     borderRadius: BorderRadius.circular(18),
-                    // In dark mode the banner colour equals the scaffold,
-                    // so without a border its edge disappears entirely.
                     border: Border.all(color: borderColor),
                   ),
                   child: Column(
@@ -620,33 +620,33 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                     children: [
                       Text(
                         'Hello, $studentName! 👋',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: primaryColor,
                         ),
                       ),
                       const SizedBox(height: 10),
-                      const Text(
+                      Text(
                         'Your campus essentials, all in one place.',
                         style: TextStyle(
                           fontSize: 15,
-                          color: Colors.white70,
+                          color: secondaryColor,
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Row(
+                      Row(
                         children: [
                           Icon(
                             Icons.shopping_bag_outlined,
-                            color: Color(0xFF34D399),
+                            color: accentTextColor,
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Explore food, drinks and stationery',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: textColor,
                                 fontSize: 13,
                               ),
                             ),
