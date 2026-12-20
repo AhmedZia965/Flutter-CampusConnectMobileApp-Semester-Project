@@ -37,7 +37,6 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final TextEditingController titleController = TextEditingController();
   final TextEditingController bodyController = TextEditingController();
-  final TextEditingController imageController = TextEditingController();
 
   bool isPublishing = false;
   String? deletingNewsId;
@@ -52,7 +51,6 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
   void dispose() {
     titleController.dispose();
     bodyController.dispose();
-    imageController.dispose();
     super.dispose();
   }
 
@@ -106,7 +104,6 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
         CampusNews(
           title: titleController.text.trim(),
           body: bodyController.text.trim(),
-          imageUrl: imageController.text.trim(),
           createdBy: admin.uid,
           createdByEmail: admin.email ?? '',
         ),
@@ -116,7 +113,6 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
 
       titleController.clear();
       bodyController.clear();
-      imageController.clear();
       FocusScope.of(context).unfocus();
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -528,28 +524,6 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return 'Please enter the news details.';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: imageController,
-                      keyboardType: TextInputType.url,
-                      textInputAction: TextInputAction.done,
-                      style: TextStyle(color: textColor),
-                      decoration: fieldDecoration(
-                        label: 'Image URL (Optional)',
-                        hint: 'https://example.com/news.jpg',
-                        icon: Icons.image_outlined,
-                      ),
-                      validator: (value) {
-                        final String url = value?.trim() ?? '';
-                        if (url.isNotEmpty &&
-                            !url.startsWith('http://') &&
-                            !url.startsWith('https://')) {
-                          return 'Image URL must start with '
-                              'http:// or https://';
                         }
                         return null;
                       },

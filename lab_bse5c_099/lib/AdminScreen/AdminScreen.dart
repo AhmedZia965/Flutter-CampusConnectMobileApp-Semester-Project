@@ -934,7 +934,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Feedback',
+                                'Feedback/Campus News',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
@@ -943,7 +943,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                               ),
                               SizedBox(height: 3),
                               Text(
-                                'Feedback & campus news',
+                                'Student feedback & campus announcements',
                                 style: TextStyle(
                                   fontSize: 10,
                                   color: secondaryColor,
