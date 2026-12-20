@@ -5,8 +5,18 @@ import 'Theme/AppTheme.dart';
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'AdminScreen/AdminScreen.dart';
+import 'AdminScreen/StockManagementScreen.dart';
+import 'AdminScreen/ViewOrders.dart';
+import 'Api_Services/NewsScreen.dart';
+import 'CustomerScreens/HelpSupport.dart';
 import 'CustomerScreens/HomeScreen.dart';
 import 'CustomerScreens/LandingPage.dart';
+import 'CustomerScreens/MyOrders.dart';
+import 'CustomerScreens/MyProfile.dart';
+import 'CustomerScreens/StockAlertsScreen.dart';
+import 'FirestoreCrud/UserServices.dart';
+import 'Models/User.dart' as app_user;
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -43,21 +53,137 @@ class _SplashScreenState extends State<SplashScreen>
 
     animationController.forward();
 
-    Timer(const Duration(seconds: 3), () {
-      if (mounted) {
-        final user = FirebaseAuth.instance.currentUser;
+    restoreSession();
+  }
 
-        Navigator.pushReplacement(
+  /// Route after the splash based on the restored session.
+  ///
+  /// Waits for the first authStateChanges event instead of reading
+  /// currentUser immediately, which can race session restoration on
+  /// web refresh. Admins sign in through FirebaseAuth too, so a
+  /// restored admin session must go to the Admin Dashboard, not the
+  /// customer HomeScreen. The splash stays up for its usual
+  /// 3 seconds while the session check runs alongside it.
+  Future<void> restoreSession() async {
+    final results = await Future.wait<dynamic>([
+      Future<void>.delayed(const Duration(seconds: 3)),
+      FirebaseAuth.instance.authStateChanges().first,
+    ]);
+
+    if (!mounted) return;
+
+    final user = results[1] as User?;
+
+    if (user == null) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const LandingPage(),
+        ),
+      );
+      return;
+    }
+
+    bool isAdmin = false;
+    try {
+      isAdmin = await UserServices()
+          .isAdmin(user.uid)
+          .timeout(const Duration(seconds: 5));
+    } catch (_) {
+      // Transient Firestore failure: do not strand the user on the
+      // splash and do not sign them out. Fall back to the customer
+      // home, which is where a signed-in session landed before.
+      isAdmin = false;
+    }
+
+    final lastScreen = await LastScreen.read();
+
+    if (!mounted) return;
+
+    // Restore the screen the user was on before refresh, with the
+    // role home underneath so Back works. A saved admin screen is
+    // only restored for a verified admin and a saved customer
+    // screen only for a customer. Cart/checkout are not restored
+    // (cart contents live in memory), so they fall back to Home.
+    if (isAdmin) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const AdminScreen(),
+        ),
+      );
+
+      if (lastScreen == 'admin_stock') {
+        Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) =>
-                user != null
-                    ? const HomeScreen()
-                    : const LandingPage(),
+            builder: (context) => const StockManagementScreen(),
+          ),
+        );
+      } else if (lastScreen == 'admin_orders') {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const ViewOrders(),
           ),
         );
       }
-    });
+      return;
+    }
+
+    // Customer profile needs the profile document, like openProfile
+    // on HomeScreen; if it cannot be loaded, fall back to Home.
+    app_user.User? profileData;
+    if (lastScreen == 'customer_profile') {
+      try {
+        profileData = await UserServices()
+            .getUser(user.uid)
+            .timeout(const Duration(seconds: 5));
+      } catch (_) {
+        profileData = null;
+      }
+
+      if (!mounted) return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const HomeScreen(),
+      ),
+    );
+
+    Widget? restoredScreen;
+    switch (lastScreen) {
+      case 'customer_orders':
+        restoredScreen = const MyOrdersScreen();
+        break;
+      case 'customer_profile':
+        if (profileData != null) {
+          restoredScreen = MyProfileScreen(userData: profileData);
+        }
+        break;
+      case 'customer_stock_alerts':
+        // Restored without the in-memory cart, so Add to Cart is
+        // hidden here; alerts can still be viewed/dismissed.
+        restoredScreen = const StockAlertsScreen();
+        break;
+      case 'customer_help':
+        restoredScreen = const HelpSupportScreen();
+        break;
+      case 'customer_news':
+        restoredScreen = const NewsScreen();
+        break;
+    }
+
+    if (restoredScreen != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => restoredScreen!,
+        ),
+      );
+    }
   }
 
   @override

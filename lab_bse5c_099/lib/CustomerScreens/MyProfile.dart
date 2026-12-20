@@ -58,6 +58,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   @override
   void initState() {
     super.initState();
+    LastScreen.save('customer_profile');
 
     nameController = TextEditingController(
       text: widget.userData.name,
@@ -372,6 +373,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
     if (confirm == true) {
       try {
+        await LastScreen.clear();
         await auth.FirebaseAuth.instance.signOut();
 
         if (!mounted) return;

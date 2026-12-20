@@ -28,7 +28,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with RouteAware {
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
   Color get backgroundColor => context.palette.background;
@@ -75,6 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    LastScreen.save('customer_home');
     loadProducts();
     loadCategoryPreference();
     loadUserName();
@@ -184,7 +185,24 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) {
+      LastScreen.routeObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void didPopNext() {
+    // Back on Home: it is the current screen again.
+    LastScreen.save('customer_home');
+  }
+
+  @override
   void dispose() {
+    LastScreen.routeObserver.unsubscribe(this);
     searchController.dispose();
     stockAlertsSubscription?.cancel();
     super.dispose();

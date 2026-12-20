@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../Theme/AppTheme.dart';
 import '../Theme/ThemeController.dart';
 import 'Checkout.dart';
+import '../FirestoreCrud/UserServices.dart';
 
 class CartScreen extends StatefulWidget {
   final List<Map<String, String>> cartItems;
@@ -18,6 +19,12 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
+
+  @override
+  void initState() {
+    super.initState();
+    LastScreen.save('customer_cart');
+  }
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
   Color get backgroundColor => context.palette.background;

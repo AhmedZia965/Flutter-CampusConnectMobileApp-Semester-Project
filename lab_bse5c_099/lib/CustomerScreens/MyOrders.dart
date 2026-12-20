@@ -5,6 +5,7 @@ import '../Theme/AppTheme.dart';
 import 'package:firebase_auth/firebase_auth.dart' as auth;
 
 import '../FirestoreCrud/OrderServices.dart';
+import '../FirestoreCrud/UserServices.dart';
 import '../Models/Orders.dart';
 
 class MyOrdersScreen extends StatefulWidget {
@@ -30,6 +31,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
   @override
   void initState() {
     super.initState();
+    LastScreen.save('customer_orders');
     loadOrders();
   }
 

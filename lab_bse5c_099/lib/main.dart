@@ -5,6 +5,7 @@ import 'firebase_options.dart';
 import 'LoadingAnimation.dart';
 import 'Theme/AppTheme.dart';
 import 'Theme/ThemeController.dart';
+import 'FirestoreCrud/UserServices.dart';
 
 
 
@@ -33,6 +34,7 @@ class MyApp extends StatelessWidget {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: themeMode,
+          navigatorObservers: [LastScreen.routeObserver],
           home: const SplashScreen(),
         );
       },

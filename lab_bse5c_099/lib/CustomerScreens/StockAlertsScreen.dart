@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart' as auth;
 import '../Theme/AppTheme.dart';
 import '../FirestoreCrud/ProductServices.dart';
 import '../FirestoreCrud/StockAlertServices.dart';
+import '../FirestoreCrud/UserServices.dart';
 import '../Models/StockAlert.dart';
 
 /// Customer's back-in-stock alerts: products they are waiting for and
@@ -24,6 +25,12 @@ class StockAlertsScreen extends StatefulWidget {
 }
 
 class _StockAlertsScreenState extends State<StockAlertsScreen> {
+
+  @override
+  void initState() {
+    super.initState();
+    LastScreen.save('customer_stock_alerts');
+  }
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
   Color get backgroundColor => context.palette.background;

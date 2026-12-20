@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../Theme/AppTheme.dart';
+import '../FirestoreCrud/UserServices.dart';
 
 class NewsScreen extends StatelessWidget {
   const NewsScreen({super.key});
@@ -9,6 +10,7 @@ class NewsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    LastScreen.save('customer_news');
     final primaryColor = context.palette.primary;
     final backgroundColor = context.palette.background;
     final textColor = context.palette.text;

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../Theme/AppTheme.dart';
 
 import '../FirestoreCrud/OrderServices.dart';
+import '../FirestoreCrud/UserServices.dart';
 import '../Models/Orders.dart';
 
 class ViewOrders extends StatefulWidget {
@@ -41,6 +42,7 @@ class _ViewOrdersState extends State<ViewOrders> {
   @override
   void initState() {
     super.initState();
+    LastScreen.save('admin_orders');
     loadOrders();
   }
 

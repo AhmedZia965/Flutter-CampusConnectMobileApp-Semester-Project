@@ -5,6 +5,8 @@ import '../Theme/AppTheme.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../FirestoreCrud/UserServices.dart';
+
 class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
 
@@ -13,6 +15,12 @@ class HelpSupportScreen extends StatefulWidget {
 }
 
 class _HelpSupportScreenState extends State<HelpSupportScreen> {
+
+  @override
+  void initState() {
+    super.initState();
+    LastScreen.save('customer_help');
+  }
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
   Color get backgroundColor => context.palette.background;

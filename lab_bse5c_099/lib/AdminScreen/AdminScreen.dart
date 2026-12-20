@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../FirestoreCrud/ProductServices.dart';
+import '../FirestoreCrud/UserServices.dart';
 import '../Models/Product.dart';
 import 'AdminLoginScreen.dart';
 import 'StockManagementScreen.dart';
@@ -19,7 +20,7 @@ class AdminScreen extends StatefulWidget {
   State<AdminScreen> createState() => _AdminScreenState();
 }
 
-class _AdminScreenState extends State<AdminScreen> {
+class _AdminScreenState extends State<AdminScreen> with RouteAware {
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
   Color get backgroundColor => context.palette.background;
@@ -52,7 +53,29 @@ class _AdminScreenState extends State<AdminScreen> {
   @override
   void initState() {
     super.initState();
+    LastScreen.save('admin_dashboard');
     loadProducts();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) {
+      LastScreen.routeObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void dispose() {
+    LastScreen.routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    // Back on the dashboard: it is the current screen again.
+    LastScreen.save('admin_dashboard');
   }
 
   // ==================== READ PRODUCTS ====================
@@ -862,6 +885,7 @@ class _AdminScreenState extends State<AdminScreen> {
 
     if (confirm == true) {
       try {
+        await LastScreen.clear();
         await FirebaseAuth.instance.signOut();
 
         if (!mounted) return;

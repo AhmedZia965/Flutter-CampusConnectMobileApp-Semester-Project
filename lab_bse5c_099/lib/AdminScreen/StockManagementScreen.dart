@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../FirestoreCrud/ProductServices.dart';
+import '../FirestoreCrud/UserServices.dart';
 import '../Models/Product.dart';
 import '../Theme/AppTheme.dart';
 import '../Theme/ThemeController.dart';
@@ -19,6 +20,12 @@ class StockManagementScreen extends StatefulWidget {
 }
 
 class _StockManagementScreenState extends State<StockManagementScreen> {
+
+  @override
+  void initState() {
+    super.initState();
+    LastScreen.save('admin_stock');
+  }
   Color get primaryColor => context.palette.primary;
   Color get accentColor => context.palette.accent;
   Color get backgroundColor => context.palette.background;
