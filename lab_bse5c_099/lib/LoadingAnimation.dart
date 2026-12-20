@@ -18,6 +18,12 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
 
+  Color get primaryColor => context.palette.primary;
+  Color get accentColor => context.palette.accent;
+  Color get backgroundColor => context.palette.background;
+  Color get lightAccentColor => context.palette.lightAccent;
+  Color get secondaryTextColor => context.palette.secondaryText;
+
   late AnimationController animationController;
   late Animation<double> fadeAnimation;
 
