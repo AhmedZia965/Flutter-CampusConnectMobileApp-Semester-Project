@@ -31,6 +31,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
 
   final ProductServices productServices = ProductServices();
 
+  String selectedCategory = 'All';
   String? updatingProductId;
 
   // ==================== UPDATE STOCK ====================
@@ -474,39 +475,13 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
               (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
             );
 
-          if (products.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.inventory_2_outlined,
-                      size: 65,
-                      color: secondaryColor,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'No products available',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: textColor,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      'Add a product from the dashboard first.',
-                      style: TextStyle(color: secondaryColor, fontSize: 13),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
+          final List<Product> filteredProducts = selectedCategory == 'All'
+              ? products
+              : products
+                    .where((product) => product.category == selectedCategory)
+                    .toList();
 
-          final outOfStockCount = products
+          final outOfStockCount = filteredProducts
               .where((product) => product.isOutOfStock)
               .length;
 
@@ -529,6 +504,39 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                 style: TextStyle(color: secondaryColor, fontSize: 14),
               ),
               const SizedBox(height: 16),
+
+              // CATEGORY FILTER
+
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: ['All', 'Food', 'Stationery', 'Drinks', 'Other']
+                      .map((category) {
+                        final isSelected = selectedCategory == category;
+
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(category),
+                            selected: isSelected,
+                            selectedColor: accentColor,
+                            backgroundColor: cardColor,
+                            labelStyle: TextStyle(
+                              color: isSelected ? Colors.white : textColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            onSelected: (selected) {
+                              setState(() {
+                                selectedCategory = category;
+                              });
+                            },
+                          ),
+                        );
+                      })
+                      .toList(),
+                ),
+              ),
+              const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -545,7 +553,9 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                     const SizedBox(width: 14),
                     Expanded(
                       child: Text(
-                        '${products.length} products',
+                        selectedCategory == 'All'
+                            ? '${filteredProducts.length} products'
+                            : '${filteredProducts.length} $selectedCategory products',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,
@@ -567,7 +577,40 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              ...products.map(buildProductCard),
+              if (filteredProducts.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 45),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.inventory_2_outlined,
+                        size: 65,
+                        color: secondaryColor,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        selectedCategory == 'All'
+                            ? 'No products available'
+                            : 'No products in $selectedCategory',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: textColor,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        selectedCategory == 'All'
+                            ? 'Add a product from the dashboard first.'
+                            : 'Products added to this category will appear here.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: secondaryColor, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                ...filteredProducts.map(buildProductCard),
             ],
           );
         },
