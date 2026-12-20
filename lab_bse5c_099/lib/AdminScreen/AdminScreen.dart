@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../FirestoreCrud/ProductServices.dart';
 import '../Models/Product.dart';
 import 'AdminLoginScreen.dart';
+import 'StockManagementScreen.dart';
 import 'ViewOrders.dart';
 
 class AdminScreen extends StatefulWidget {
@@ -139,6 +140,22 @@ class _AdminScreenState extends State<AdminScreen> {
         builder: (context) => const ViewOrders(),
       ),
     );
+  }
+
+  // ==================== MANAGE STOCK ====================
+
+  Future<void> openStockManagement() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const StockManagementScreen(),
+      ),
+    );
+
+    // Refresh the read-only stock status shown on the dashboard.
+    if (mounted) {
+      await loadProducts();
+    }
   }
 
   // ==================== FEEDBACK ====================
@@ -568,42 +585,44 @@ class _AdminScreenState extends State<AdminScreen> {
                             },
                           ),
 
-                          const SizedBox(height: 14),
+                          // Stock quantity is only asked when adding a
+                          // new product. Updating quantity happens only
+                          // on the Manage Stock screen.
+                          if (product == null) ...[
+                            const SizedBox(height: 14),
 
-                          TextFormField(
-                            controller: stockController,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              labelText: 'Stock Quantity',
-                              hintText: 'e.g. 20',
-                              helperText: product == null
-                                  ? 'How many are available to sell'
-                                  : 'Leave empty if stock is not tracked yet',
-                              prefixIcon: const Icon(
-                                Icons.inventory_2_outlined,
+                            TextFormField(
+                              controller: stockController,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: 'Stock Quantity',
+                                hintText: 'e.g. 20',
+                                helperText:
+                                    'How many are available to sell',
+                                prefixIcon: const Icon(
+                                  Icons.inventory_2_outlined,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
                               ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                              validator: (value) {
+                                final text = value?.trim() ?? '';
+
+                                if (text.isEmpty) {
+                                  return 'Enter stock quantity';
+                                }
+
+                                final stock = int.tryParse(text);
+
+                                if (stock == null || stock < 0) {
+                                  return 'Enter a whole number, 0 or more';
+                                }
+
+                                return null;
+                              },
                               ),
-                            ),
-                            validator: (value) {
-                              final text = value?.trim() ?? '';
-
-                              if (text.isEmpty) {
-                                return product == null
-                                    ? 'Enter stock quantity'
-                                    : null;
-                              }
-
-                              final stock = int.tryParse(text);
-
-                              if (stock == null || stock < 0) {
-                                return 'Enter a whole number, 0 or more';
-                              }
-
-                              return null;
-                            },
-                          ),
+                          ],
 
                           const SizedBox(height: 14),
 
@@ -693,15 +712,17 @@ class _AdminScreenState extends State<AdminScreen> {
         final productId = product?.id ??
             DateTime.now().millisecondsSinceEpoch.toString();
 
-        final stockText = stockController.text.trim();
-
         final updatedProduct = Product(
           id: productId,
           name: nameController.text.trim(),
           price: priceController.text.trim(),
           image: imageController.text.trim(),
           category: category,
-          stock: stockText.isEmpty ? null : int.parse(stockText),
+          // Quantity is set when adding; editing leaves stock untouched
+          // (null omits the field, so Firestore keeps the current value).
+          stock: product == null
+              ? int.parse(stockController.text.trim())
+              : null,
         );
 
         if (product == null) {
@@ -1110,6 +1131,67 @@ class _AdminScreenState extends State<AdminScreen> {
                   ),
                 ),
               ],
+            ),
+
+            const SizedBox(height: 12),
+
+            // ==================== MANAGE STOCK ====================
+
+            InkWell(
+              onTap: openStockManagement,
+              borderRadius: BorderRadius.circular(15),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: lightAccentColor,
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(
+                    color: accentColor,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.inventory_2_outlined,
+                      color: accentColor,
+                      size: 27,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Manage Stock',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: primaryColor,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            'Update quantity of all products',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: secondaryColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      color: secondaryColor,
+                      size: 15,
+                    ),
+                  ],
+                ),
+              ),
             ),
 
             const SizedBox(height: 12),

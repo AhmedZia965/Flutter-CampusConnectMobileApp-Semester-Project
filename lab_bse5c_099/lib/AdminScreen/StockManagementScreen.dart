@@ -1,0 +1,577 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../FirestoreCrud/ProductServices.dart';
+import '../Models/Product.dart';
+import '../Theme/AppTheme.dart';
+import '../Theme/ThemeController.dart';
+
+/// Admin-only screen for managing the stock quantity of every product.
+///
+/// Quantity changes happen only here (and when a new product is added).
+/// The list is live, so when a customer orders a product the reduced
+/// quantity shows up here straight away.
+class StockManagementScreen extends StatefulWidget {
+  const StockManagementScreen({super.key});
+
+  @override
+  State<StockManagementScreen> createState() => _StockManagementScreenState();
+}
+
+class _StockManagementScreenState extends State<StockManagementScreen> {
+  Color get primaryColor => context.palette.primary;
+  Color get accentColor => context.palette.accent;
+  Color get backgroundColor => context.palette.background;
+  Color get textColor => context.palette.text;
+  Color get secondaryColor => context.palette.secondaryText;
+  Color get cardColor => context.palette.card;
+  Color get borderColor => context.palette.border;
+  Color get lightAccentColor => context.palette.lightAccent;
+  Color get appBarColor => context.palette.appBar;
+
+  final ProductServices productServices = ProductServices();
+
+  String? updatingProductId;
+
+  // ==================== UPDATE STOCK ====================
+
+  Future<void> updateStock(Product product, int quantity) async {
+    if (quantity < 0) return;
+
+    setState(() {
+      updatingProductId = product.id;
+    });
+
+    try {
+      await productServices.updateStock(product.id, quantity);
+
+      if (!mounted) return;
+
+      setState(() {
+        updatingProductId = null;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            quantity == 0
+                ? '${product.name} is now out of stock.'
+                : '${product.name} stock updated to $quantity.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        updatingProductId = null;
+      });
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to update stock: $error')));
+    }
+  }
+
+  // Tap-to-set dialog for entering an exact quantity.
+  Future<void> showSetStockDialog(Product product) async {
+    final stockController = TextEditingController(
+      text: product.stock?.toString() ?? '',
+    );
+    final formKey = GlobalKey<FormState>();
+
+    try {
+      final result = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            backgroundColor: cardColor,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            title: Text(
+              'Set Stock Quantity',
+              style: TextStyle(
+                color: primaryColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+              ),
+            ),
+            content: SingleChildScrollView(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(dialogContext).viewInsets.bottom,
+              ),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      product.name,
+                      style: TextStyle(
+                        color: textColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      product.stock == null
+                          ? 'Stock is not set for this product yet.'
+                          : 'Current stock: ${product.stock}',
+                      style: TextStyle(color: secondaryColor, fontSize: 13),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: stockController,
+                      autofocus: true,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(
+                        labelText: 'Stock Quantity',
+                        hintText: 'e.g. 20',
+                        helperText: '0 shows the product as out of stock',
+                        prefixIcon: const Icon(Icons.inventory_2_outlined),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      validator: (value) {
+                        final text = value?.trim() ?? '';
+
+                        if (text.isEmpty) {
+                          return 'Enter stock quantity';
+                        }
+
+                        final stock = int.tryParse(text);
+
+                        if (stock == null || stock < 0) {
+                          return 'Enter a whole number, 0 or more';
+                        }
+
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext, false);
+                },
+                child: Text('Cancel', style: TextStyle(color: secondaryColor)),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: accentColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                ),
+                onPressed: () {
+                  if (!formKey.currentState!.validate()) return;
+
+                  Navigator.pop(dialogContext, true);
+                },
+                child: const Text('Save Quantity'),
+              ),
+            ],
+          );
+        },
+      );
+
+      if (result == true) {
+        await updateStock(product, int.parse(stockController.text.trim()));
+      }
+    } finally {
+      stockController.dispose();
+    }
+  }
+
+  // ==================== PRODUCT IMAGE ====================
+
+  Widget buildProductImage(String image) {
+    if (image.startsWith('http')) {
+      return Image.network(
+        image,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) {
+          return Icon(
+            Icons.image_not_supported_outlined,
+            color: secondaryColor,
+            size: 32,
+          );
+        },
+      );
+    }
+
+    return Image.asset(
+      image,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) {
+        return Icon(
+          Icons.image_not_supported_outlined,
+          color: secondaryColor,
+          size: 32,
+        );
+      },
+    );
+  }
+
+  // ==================== STOCK STATUS ====================
+
+  String stockStatusText(Product product) {
+    if (product.stock == null) return 'Stock not set';
+    if (product.isOutOfStock) return 'Out of Stock';
+    if (product.isLowStock) return 'Low Stock: ${product.stock} left';
+    return 'Stock: ${product.stock}';
+  }
+
+  Color stockStatusColor(Product product) {
+    if (product.isOutOfStock) return Colors.red;
+    if (product.isLowStock) return Colors.orange.shade800;
+    return secondaryColor;
+  }
+
+  // ==================== STEPPER BUTTON ====================
+
+  Widget stepperButton({
+    required IconData icon,
+    required VoidCallback? onPressed,
+    required String tooltip,
+  }) {
+    return IconButton(
+      visualDensity: VisualDensity.compact,
+      onPressed: onPressed,
+      tooltip: tooltip,
+      icon: Icon(icon, color: onPressed == null ? null : accentColor),
+    );
+  }
+
+  // ==================== PRODUCT CARD ====================
+
+  Widget buildProductCard(Product product) {
+    final isUpdating = updatingProductId == product.id;
+    final stock = product.stock;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: borderColor),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 64,
+                width: 64,
+                decoration: BoxDecoration(
+                  color: backgroundColor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: buildProductImage(product.image),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      product.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        color: textColor,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: lightAccentColor,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        product.category,
+                        style: TextStyle(
+                          color: accentColor,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      product.price,
+                      style: TextStyle(
+                        color: accentColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      stockStatusText(product),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: stockStatusColor(product),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Divider(height: 1, color: borderColor),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Text(
+                'Quantity',
+                style: TextStyle(
+                  color: secondaryColor,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Spacer(),
+              if (isUpdating)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: accentColor,
+                    ),
+                  ),
+                )
+              else ...[
+                stepperButton(
+                  icon: Icons.remove_circle_outline,
+                  tooltip: 'Decrease stock',
+                  onPressed: stock == null || stock <= 0
+                      ? null
+                      : () => updateStock(product, stock - 1),
+                ),
+                InkWell(
+                  onTap: () => showSetStockDialog(product),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: backgroundColor,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: borderColor),
+                    ),
+                    child: Text(
+                      stock?.toString() ?? '—',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                stepperButton(
+                  icon: Icons.add_circle_outline,
+                  tooltip: 'Increase stock',
+                  onPressed: stock == null
+                      ? null
+                      : () => updateStock(product, stock + 1),
+                ),
+              ],
+              TextButton(
+                onPressed: isUpdating
+                    ? null
+                    : () => showSetStockDialog(product),
+                child: Text(
+                  stock == null ? 'Set Stock' : 'Set',
+                  style: TextStyle(
+                    color: accentColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ==================== SCREEN ====================
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      appBar: AppBar(
+        backgroundColor: appBarColor,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: const Text(
+          'Manage Stock',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 19,
+          ),
+        ),
+        actions: const [ThemeToggleButton(), SizedBox(width: 8)],
+      ),
+      body: StreamBuilder<List<Product>>(
+        stream: productServices.watchProducts(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator(color: accentColor));
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(
+                  'Unable to load products. Please try again.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: secondaryColor, fontSize: 15),
+                ),
+              ),
+            );
+          }
+
+          final products = [...(snapshot.data ?? [])]
+            ..sort(
+              (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+            );
+
+          if (products.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.inventory_2_outlined,
+                      size: 65,
+                      color: secondaryColor,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'No products available',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: textColor,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      'Add a product from the dashboard first.',
+                      style: TextStyle(color: secondaryColor, fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          final outOfStockCount = products
+              .where((product) => product.isOutOfStock)
+              .length;
+
+          return ListView(
+            padding: const EdgeInsets.all(18),
+            children: [
+              Text(
+                'Stock / Inventory',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: primaryColor,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                'Update the quantity of every product here. '
+                'Orders reduce stock automatically, and a quantity '
+                'of 0 shows the product as out of stock.',
+                style: TextStyle(color: secondaryColor, fontSize: 14),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: appBarColor,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.inventory_2_outlined,
+                      color: accentColor,
+                      size: 28,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        '${products.length} products',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '$outOfStockCount out of stock',
+                      style: TextStyle(
+                        color: outOfStockCount > 0
+                            ? Colors.red.shade300
+                            : Colors.white70,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              ...products.map(buildProductCard),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
