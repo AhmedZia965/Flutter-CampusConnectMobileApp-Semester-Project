@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import '../Theme/AppTheme.dart';
 import '../Theme/ThemeController.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../FirestoreCrud/ProductServices.dart';
 import '../FirestoreCrud/UserServices.dart';
 import '../Models/Product.dart';
 import 'AdminLoginScreen.dart';
+import 'FeedbackNewsScreen.dart';
 import 'StockManagementScreen.dart';
 import 'ViewOrders.dart';
 
@@ -188,231 +188,14 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
     }
   }
 
-  // ==================== FEEDBACK ====================
+  // ==================== FEEDBACK & NEWS ====================
 
-  void showFeedbacks() {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return Dialog(
-          backgroundColor: cardColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: SizedBox(
-            width: 550,
-            height: 550,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 12, 12),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: lightAccentColor,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: borderColor),
-                        ),
-                        child: Icon(
-                          Icons.feedback_outlined,
-                          color: accentTextColor,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Student Feedback',
-                              style: TextStyle(
-                                fontSize: 19,
-                                fontWeight: FontWeight.bold,
-                                color: primaryColor,
-                              ),
-                            ),
-                            Text(
-                              'Feedback submitted by users',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: secondaryColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          Navigator.pop(dialogContext);
-                        },
-                        icon: const Icon(Icons.close),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const Divider(height: 1),
-
-                Expanded(
-                  child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                    stream: FirebaseFirestore.instance
-                        .collection('feedbacks')
-                        .orderBy('createdAt', descending: true)
-                        .snapshots(),
-                    builder: (context, snapshot) {
-                      if (snapshot.hasError) {
-                        return Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Text(
-                              'Unable to load feedback. Check Firestore rules.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: dangerColor),
-                            ),
-                          ),
-                        );
-                      }
-
-                      if (snapshot.connectionState ==
-                          ConnectionState.waiting) {
-                        return Center(
-                          child: CircularProgressIndicator(
-                            color: accentTextColor,
-                          ),
-                        );
-                      }
-
-                      final List<QueryDocumentSnapshot<Map<String, dynamic>>>
-                          feedbacks = snapshot.data?.docs ??
-                              <QueryDocumentSnapshot<Map<String, dynamic>>>[];
-
-                      if (feedbacks.isEmpty) {
-                        return Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.chat_bubble_outline,
-                                size: 55,
-                                color: secondaryColor,
-                              ),
-                              SizedBox(height: 12),
-                              Text(
-                                'No feedback yet',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                  color: textColor,
-                                ),
-                              ),
-                              SizedBox(height: 5),
-                              Text(
-                                'Submitted feedback will appear here.',
-                                style: TextStyle(
-                                  color: secondaryColor,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-
-                      return ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: feedbacks.length,
-                        itemBuilder: (context, index) {
-                          final data = feedbacks[index].data()
-                              as Map<String, dynamic>;
-
-                          final String name =
-                              data['name']?.toString() ?? 'Unknown User';
-
-                          final String feedback =
-                              data['feedback']?.toString() ?? '';
-
-                          final Timestamp? timestamp =
-                              data['createdAt'] as Timestamp?;
-
-                          final String date = timestamp == null
-                              ? 'Date unavailable'
-                              : '${timestamp.toDate().day.toString().padLeft(2, '0')}/'
-                                  '${timestamp.toDate().month.toString().padLeft(2, '0')}/'
-                                  '${timestamp.toDate().year}';
-
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            padding: const EdgeInsets.all(15),
-                            decoration: BoxDecoration(
-                              color: backgroundColor,
-                              borderRadius: BorderRadius.circular(13),
-                              border: Border.all(
-                                color: borderColor,
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 19,
-                                      backgroundColor:
-                                          lightAccentColor,
-                                      child: Text(
-                                        name.isNotEmpty
-                                            ? name[0].toUpperCase()
-                                            : '?',
-                                        style: TextStyle(
-                                          color: accentTextColor,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        name,
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          color: textColor,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ),
-                                    Text(
-                                      date,
-                                      style: TextStyle(
-                                        color: secondaryColor,
-                                        fontSize: 11,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 13),
-                                Text(
-                                  feedback,
-                                  style: TextStyle(
-                                    color: textColor,
-                                    fontSize: 14,
-                                    height: 1.5,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+  void openFeedbackNews() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const FeedbackNewsScreen(),
+      ),
     );
   }
 
@@ -1126,7 +909,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
 
                 Expanded(
                   child: InkWell(
-                    onTap: showFeedbacks,
+                    onTap: openFeedbackNews,
                     borderRadius: BorderRadius.circular(15),
                     child: Container(
                       height: 115,
@@ -1160,7 +943,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                               ),
                               SizedBox(height: 3),
                               Text(
-                                'Read student feedback',
+                                'Feedback & campus news',
                                 style: TextStyle(
                                   fontSize: 10,
                                   color: secondaryColor,

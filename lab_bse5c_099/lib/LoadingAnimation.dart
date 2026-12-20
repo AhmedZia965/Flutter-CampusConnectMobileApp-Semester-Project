@@ -5,7 +5,10 @@ import 'Theme/AppTheme.dart';
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'AdminScreen/AddCampusNewsScreen.dart';
 import 'AdminScreen/AdminScreen.dart';
+import 'AdminScreen/FeedbackNewsScreen.dart';
+import 'AdminScreen/StudentFeedbackScreen.dart';
 import 'AdminScreen/StockManagementScreen.dart';
 import 'AdminScreen/ViewOrders.dart';
 import 'Api_Services/NewsScreen.dart';
@@ -135,6 +138,33 @@ class _SplashScreenState extends State<SplashScreen>
             builder: (context) => const ViewOrders(),
           ),
         );
+      } else if (lastScreen == 'admin_feedback_news' ||
+          lastScreen == 'admin_feedback' ||
+          lastScreen == 'admin_add_news') {
+        // Feedback/news screens sit on top of the hub, so restore
+        // the hub underneath them for a working Back button.
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const FeedbackNewsScreen(),
+          ),
+        );
+
+        if (lastScreen == 'admin_feedback') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const StudentFeedbackScreen(),
+            ),
+          );
+        } else if (lastScreen == 'admin_add_news') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AddCampusNewsScreen(),
+            ),
+          );
+        }
       }
       return;
     }
