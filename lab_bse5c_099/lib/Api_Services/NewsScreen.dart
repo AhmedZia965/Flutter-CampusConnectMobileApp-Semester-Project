@@ -1,24 +1,29 @@
 
 import 'package:flutter/material.dart';
 
+import '../Theme/AppTheme.dart';
+
 class NewsScreen extends StatelessWidget {
   const NewsScreen({super.key});
 
-  static const Color primaryColor = Color(0xFF18181B);
-  static const Color backgroundColor = Color(0xFFF4F4F5);
-  static const Color textColor = Color(0xFF27272A);
-  static const Color supportingTextColor = Color(0xFF71717A);
 
   @override
   Widget build(BuildContext context) {
+    final primaryColor = context.palette.primary;
+    final backgroundColor = context.palette.background;
+    final textColor = context.palette.text;
+    final supportingTextColor = context.palette.secondaryText;
+    final lightAccentColor = context.palette.lightAccent;
+    final cardColor = context.palette.card;
+    final accentColor = context.palette.accent;
     return Scaffold(
       backgroundColor: backgroundColor,
 
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: cardColor,
         elevation: 0,
-        iconTheme: const IconThemeData(color: primaryColor),
-        title: const Text(
+        iconTheme: IconThemeData(color: primaryColor),
+        title: Text(
           'Campus News',
           style: TextStyle(
             color: textColor,
@@ -35,20 +40,20 @@ class NewsScreen extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(24),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFECFDF5),
+                decoration: BoxDecoration(
+                  color: lightAccentColor,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.newspaper_outlined,
                   size: 55,
-                  color: Color(0xFF059669),
+                  color: accentColor,
                 ),
               ),
 
               const SizedBox(height: 24),
 
-              const Text(
+              Text(
                 'No Campus News Yet',
                 style: TextStyle(
                   fontSize: 21,
@@ -59,7 +64,7 @@ class NewsScreen extends StatelessWidget {
 
               const SizedBox(height: 10),
 
-              const Text(
+              Text(
                 'Campus news and announcements will appear here when available.',
                 textAlign: TextAlign.center,
                 style: TextStyle(

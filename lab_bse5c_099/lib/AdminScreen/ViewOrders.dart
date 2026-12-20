@@ -1,7 +1,9 @@
 
 import 'package:flutter/material.dart';
 
-import '../dataservices.dart';
+import '../Theme/AppTheme.dart';
+
+import '../FirestoreCrud/OrderServices.dart';
 import '../Models/Orders.dart';
 
 class ViewOrders extends StatefulWidget {
@@ -12,14 +14,15 @@ class ViewOrders extends StatefulWidget {
 }
 
 class _ViewOrdersState extends State<ViewOrders> {
-  static const Color primaryColor = Color(0xFF18181B);
-  static const Color accentColor = Color(0xFF059669);
-  static const Color backgroundColor = Color(0xFFF4F4F5);
-  static const Color cardColor = Colors.white;
-  static const Color secondaryTextColor = Color(0xFF71717A);
-  static const Color borderColor = Color(0xFFE4E4E7);
+  Color get primaryColor => context.palette.primary;
+  Color get accentColor => context.palette.accent;
+  Color get backgroundColor => context.palette.background;
+  Color get cardColor => context.palette.card;
+  Color get secondaryTextColor => context.palette.secondaryText;
+  Color get borderColor => context.palette.border;
+  Color get appBarColor => context.palette.appBar;
 
-  final DataServices dataServices = DataServices();
+  final OrderServices orderServices = OrderServices();
 
   List<Orders> orders = [];
 
@@ -50,7 +53,7 @@ class _ViewOrdersState extends State<ViewOrders> {
 
     try {
       List<Orders> fetchedOrders =
-          await dataServices.getAllOrders();
+          await orderServices.getAllOrders();
 
       if (!mounted) return;
 
@@ -80,7 +83,7 @@ class _ViewOrdersState extends State<ViewOrders> {
     });
 
     try {
-      await dataServices.updateOrderStatus(
+      await orderServices.updateOrderStatus(
         orderId,
         newStatus,
       );
@@ -126,7 +129,7 @@ class _ViewOrdersState extends State<ViewOrders> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Failed to update order status.'),
           backgroundColor: Colors.red,
           behavior: SnackBarBehavior.floating,
@@ -222,7 +225,7 @@ class _ViewOrdersState extends State<ViewOrders> {
           const SizedBox(width: 7),
           Text(
             '$title: ',
-            style: const TextStyle(
+            style: TextStyle(
               color: secondaryTextColor,
               fontSize: 11,
               fontWeight: FontWeight.w500,
@@ -230,7 +233,7 @@ class _ViewOrdersState extends State<ViewOrders> {
           ),
           Text(
             count.toString(),
-            style: const TextStyle(
+            style: TextStyle(
               color: primaryColor,
               fontSize: 13,
               fontWeight: FontWeight.bold,
@@ -288,7 +291,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                   children: [
                     Text(
                       'Order #${order.id ?? 'Unknown'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: primaryColor,
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
@@ -297,7 +300,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                     const SizedBox(height: 5),
                     Text(
                       formatDate(order.orderDate.toDate()),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: secondaryTextColor,
                         fontSize: 11,
                       ),
@@ -311,14 +314,14 @@ class _ViewOrdersState extends State<ViewOrders> {
 
           const SizedBox(height: 17),
 
-          const Divider(color: borderColor),
+          Divider(color: borderColor),
 
           const SizedBox(height: 12),
 
           // CUSTOMER INFORMATION
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.person_outline,
                 color: accentColor,
                 size: 20,
@@ -327,7 +330,7 @@ class _ViewOrdersState extends State<ViewOrders> {
               Expanded(
                 child: Text(
                   order.customerName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: primaryColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -341,7 +344,7 @@ class _ViewOrdersState extends State<ViewOrders> {
 
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.meeting_room_outlined,
                 color: accentColor,
                 size: 20,
@@ -349,7 +352,7 @@ class _ViewOrdersState extends State<ViewOrders> {
               const SizedBox(width: 9),
               Text(
                 'Room: ${order.roomNumber}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: secondaryTextColor,
                   fontSize: 13,
                 ),
@@ -362,7 +365,7 @@ class _ViewOrdersState extends State<ViewOrders> {
           // PAYMENT METHOD
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.payment_outlined,
                 color: accentColor,
                 size: 20,
@@ -371,7 +374,7 @@ class _ViewOrdersState extends State<ViewOrders> {
               Expanded(
                 child: Text(
                   'Payment: ${order.paymentMethod}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: secondaryTextColor,
                     fontSize: 13,
                   ),
@@ -383,7 +386,7 @@ class _ViewOrdersState extends State<ViewOrders> {
           const SizedBox(height: 17),
 
           // ORDER ITEMS
-          const Text(
+          Text(
             'Order Items',
             style: TextStyle(
               color: primaryColor,
@@ -406,7 +409,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                       color: backgroundColor,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.fastfood_outlined,
                       color: accentColor,
                       size: 16,
@@ -416,7 +419,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                   Expanded(
                     child: Text(
                       item.productName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: primaryColor,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -425,7 +428,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                   ),
                   Text(
                     'x${item.quantity}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: secondaryTextColor,
                       fontSize: 12,
                     ),
@@ -433,7 +436,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                   const SizedBox(width: 12),
                   Text(
                     'Rs. ${item.price}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: primaryColor,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -446,7 +449,7 @@ class _ViewOrdersState extends State<ViewOrders> {
 
           const SizedBox(height: 10),
 
-          const Divider(color: borderColor),
+          Divider(color: borderColor),
 
           const SizedBox(height: 10),
 
@@ -454,7 +457,7 @@ class _ViewOrdersState extends State<ViewOrders> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Total Amount',
                 style: TextStyle(
                   color: secondaryTextColor,
@@ -464,7 +467,7 @@ class _ViewOrdersState extends State<ViewOrders> {
               ),
               Text(
                 'Rs. ${order.totalAmount}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: accentColor,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -476,7 +479,7 @@ class _ViewOrdersState extends State<ViewOrders> {
           const SizedBox(height: 17),
 
           // UPDATE STATUS
-          const Text(
+          Text(
             'Update Order Status',
             style: TextStyle(
               color: primaryColor,
@@ -501,13 +504,13 @@ class _ViewOrdersState extends State<ViewOrders> {
                     : null,
                 hint: Text(
                   order.status,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: primaryColor,
                     fontSize: 13,
                   ),
                 ),
                 isExpanded: true,
-                icon: const Icon(
+                icon: Icon(
                   Icons.keyboard_arrow_down,
                   color: accentColor,
                 ),
@@ -527,7 +530,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                         const SizedBox(width: 10),
                         Text(
                           status,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: primaryColor,
                             fontSize: 13,
                           ),
@@ -554,7 +557,7 @@ class _ViewOrdersState extends State<ViewOrders> {
 
           if (updatingOrderId == order.id) ...[
             const SizedBox(height: 10),
-            const Row(
+            Row(
               children: [
                 SizedBox(
                   height: 15,
@@ -585,7 +588,7 @@ class _ViewOrdersState extends State<ViewOrders> {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
-        backgroundColor: primaryColor,
+        backgroundColor: appBarColor,
         elevation: 0,
         iconTheme: const IconThemeData(
           color: Colors.white,
@@ -613,7 +616,7 @@ class _ViewOrdersState extends State<ViewOrders> {
 
       body: SafeArea(
         child: isLoading
-            ? const Center(
+            ? Center(
                 child: CircularProgressIndicator(
                   color: accentColor,
                 ),
@@ -634,7 +637,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                           Text(
                             errorMessage!,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: secondaryTextColor,
                             ),
                           ),
@@ -659,7 +662,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                       padding: const EdgeInsets.all(18),
                       children: [
                         // PAGE HEADING
-                        const Text(
+                        Text(
                           'Orders Dashboard',
                           style: TextStyle(
                             color: primaryColor,
@@ -670,7 +673,7 @@ class _ViewOrdersState extends State<ViewOrders> {
 
                         const SizedBox(height: 5),
 
-                        const Text(
+                        Text(
                           'Monitor customer orders and manage their status.',
                           style: TextStyle(
                             color: secondaryTextColor,
@@ -681,7 +684,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                         const SizedBox(height: 22),
 
                         // ORDER COUNTERS
-                        const Text(
+                        Text(
                           'Order Overview',
                           style: TextStyle(
                             color: primaryColor,
@@ -734,7 +737,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                           mainAxisAlignment:
                               MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               'Customer Orders',
                               style: TextStyle(
                                 color: primaryColor,
@@ -744,7 +747,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                             ),
                             Text(
                               '${filteredOrders.length} Orders',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: secondaryTextColor,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -827,7 +830,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                                   color: Colors.grey.shade400,
                                 ),
                                 const SizedBox(height: 14),
-                                const Text(
+                                Text(
                                   'No Orders Found',
                                   style: TextStyle(
                                     color: primaryColor,
@@ -836,7 +839,7 @@ class _ViewOrdersState extends State<ViewOrders> {
                                   ),
                                 ),
                                 const SizedBox(height: 6),
-                                const Text(
+                                Text(
                                   'There are no orders in this category yet.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(

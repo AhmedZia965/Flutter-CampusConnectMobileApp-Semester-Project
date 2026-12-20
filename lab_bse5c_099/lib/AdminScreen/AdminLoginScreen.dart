@@ -1,10 +1,12 @@
 
 import 'package:flutter/material.dart';
+
+import '../Theme/AppTheme.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'AdminScreen.dart';
-import '../login.dart';
+import '../CustomerScreens/login.dart';
 
 class AdminLoginScreen extends StatefulWidget {
   const AdminLoginScreen({super.key});
@@ -14,12 +16,14 @@ class AdminLoginScreen extends StatefulWidget {
 }
 
 class _AdminLoginScreenState extends State<AdminLoginScreen> {
-  static const Color primaryColor = Color(0xFF18181B);
-  static const Color accentColor = Color(0xFF059669);
-  static const Color backgroundColor = Color(0xFFF4F4F5);
-  static const Color lightAccentColor = Color(0xFFECFDF5);
-  static const Color secondaryTextColor = Color(0xFF71717A);
-  static const Color borderColor = Color(0xFFE4E4E7);
+  Color get primaryColor => context.palette.primary;
+  Color get accentColor => context.palette.accent;
+  Color get backgroundColor => context.palette.background;
+  Color get lightAccentColor => context.palette.lightAccent;
+  Color get secondaryTextColor => context.palette.secondaryText;
+  Color get borderColor => context.palette.border;
+  Color get cardColor => context.palette.card;
+  Color get appBarColor => context.palette.appBar;
 
   final _formKey = GlobalKey<FormState>();
 
@@ -174,7 +178,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
-        backgroundColor: primaryColor,
+        backgroundColor: appBarColor,
         elevation: 0,
         iconTheme: const IconThemeData(
           color: Colors.white,
@@ -204,11 +208,11 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     Container(
                       height: 100,
                       width: 100,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: lightAccentColor,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.admin_panel_settings,
                         size: 55,
                         color: accentColor,
@@ -217,7 +221,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
                     const SizedBox(height: 25),
 
-                    const Text(
+                    Text(
                       'Admin Login',
                       style: TextStyle(
                         fontSize: 30,
@@ -228,7 +232,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
                     const SizedBox(height: 10),
 
-                    const Text(
+                    Text(
                       'Welcome back, Administrator!',
                       style: TextStyle(
                         fontSize: 16,
@@ -248,30 +252,30 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       decoration: InputDecoration(
                         counterText: '',
                         hintText: 'Admin Email',
-                        hintStyle: const TextStyle(
+                        hintStyle: TextStyle(
                           color: secondaryTextColor,
                         ),
-                        prefixIcon: const Icon(
+                        prefixIcon: Icon(
                           Icons.mail_outline,
                           color: accentColor,
                         ),
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: cardColor,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
+                          borderSide: BorderSide(
                             color: borderColor,
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
+                          borderSide: BorderSide(
                             color: borderColor,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
+                          borderSide: BorderSide(
                             color: accentColor,
                             width: 1.5,
                           ),
@@ -296,10 +300,10 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       decoration: InputDecoration(
                         counterText: '',
                         hintText: 'Password',
-                        hintStyle: const TextStyle(
+                        hintStyle: TextStyle(
                           color: secondaryTextColor,
                         ),
-                        prefixIcon: const Icon(
+                        prefixIcon: Icon(
                           Icons.lock_outline,
                           color: accentColor,
                         ),
@@ -317,22 +321,22 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           ),
                         ),
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: cardColor,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
+                          borderSide: BorderSide(
                             color: borderColor,
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
+                          borderSide: BorderSide(
                             color: borderColor,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
+                          borderSide: BorderSide(
                             color: accentColor,
                             width: 1.5,
                           ),
@@ -349,7 +353,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       child: ElevatedButton(
                         onPressed: isLoading ? null : adminLogin,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColor,
+                          backgroundColor: appBarColor,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -382,7 +386,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           ),
                         );
                       },
-                      child: const Text(
+                      child: Text(
                         'Back to Student Login',
                         style: TextStyle(
                           fontSize: 13,

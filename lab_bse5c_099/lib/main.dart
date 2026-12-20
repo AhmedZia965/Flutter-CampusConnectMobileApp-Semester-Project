@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'LoadingAnimation.dart';
+import 'Theme/AppTheme.dart';
+import 'Theme/ThemeController.dart';
 
 
 
@@ -13,6 +15,8 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  await ThemeController.load();
+
   runApp(const MyApp());
 }
 
@@ -21,9 +25,17 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: SplashScreen(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.themeMode,
+      builder: (context, themeMode, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: themeMode,
+          home: const SplashScreen(),
+        );
+      },
     );
   }
 }

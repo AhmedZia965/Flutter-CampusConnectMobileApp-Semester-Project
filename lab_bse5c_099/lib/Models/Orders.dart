@@ -66,11 +66,15 @@ class Orders {
 }
 
 class OrderItem {
+  /// Firestore product document id. Empty for orders placed before
+  /// inventory management was added.
+  final String productId;
   final String productName;
   final String price;
   final int quantity;
 
   OrderItem({
+    this.productId = '',
     required this.productName,
     required this.price,
     required this.quantity,
@@ -79,6 +83,7 @@ class OrderItem {
   // Convert OrderItem into a Map for Firestore.
   Map<String, dynamic> toMap() {
     return {
+      'productId': productId,
       'productName': productName,
       'price': price,
       'quantity': quantity,
@@ -88,6 +93,7 @@ class OrderItem {
   // Convert Firestore Map into an OrderItem.
   factory OrderItem.fromMap(Map<String, dynamic> map) {
     return OrderItem(
+      productId: map['productId'] ?? '',
       productName: map['productName'] ?? '',
       price: map['price'] ?? '0',
       quantity: (map['quantity'] as num?)?.toInt() ?? 0,

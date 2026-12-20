@@ -1,10 +1,12 @@
 
 import 'package:flutter/material.dart';
+
+import 'Theme/AppTheme.dart';
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import 'HomeScreen.dart';
-import 'LandingPage.dart';
+import 'CustomerScreens/HomeScreen.dart';
+import 'CustomerScreens/LandingPage.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -15,12 +17,6 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  static const Color primaryColor = Color(0xFF18181B);
-  static const Color accentColor = Color(0xFF059669);
-  static const Color backgroundColor = Color(0xFFF4F4F5);
-  static const Color textColor = Color(0xFF27272A);
-  static const Color secondaryTextColor = Color(0xFF71717A);
-  static const Color lightAccentColor = Color(0xFFECFDF5);
 
   late AnimationController animationController;
   late Animation<double> fadeAnimation;
@@ -77,11 +73,11 @@ class _SplashScreenState extends State<SplashScreen>
               Container(
                 height: 105,
                 width: 105,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: lightAccentColor,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.school,
                   size: 55,
                   color: accentColor,
@@ -90,7 +86,7 @@ class _SplashScreenState extends State<SplashScreen>
 
               const SizedBox(height: 25),
 
-              const Text(
+              Text(
                 'CampusConnect',
                 style: TextStyle(
                   fontSize: 30,
@@ -102,7 +98,7 @@ class _SplashScreenState extends State<SplashScreen>
 
               const SizedBox(height: 10),
 
-              const Text(
+              Text(
                 'Connecting students, building community',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -113,7 +109,7 @@ class _SplashScreenState extends State<SplashScreen>
 
               const SizedBox(height: 35),
 
-              const SizedBox(
+              SizedBox(
                 width: 28,
                 height: 28,
                 child: CircularProgressIndicator(
@@ -126,7 +122,7 @@ class _SplashScreenState extends State<SplashScreen>
 
               const SizedBox(height: 15),
 
-              const Text(
+              Text(
                 'Loading...',
                 style: TextStyle(
                   fontSize: 13,

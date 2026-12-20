@@ -1,9 +1,12 @@
 
 import 'package:flutter/material.dart';
+
+import '../Theme/AppTheme.dart';
+import '../Theme/ThemeController.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../dataservices.dart';
+import '../FirestoreCrud/ProductServices.dart';
 import '../Models/Product.dart';
 import 'AdminLoginScreen.dart';
 import 'ViewOrders.dart';
@@ -16,19 +19,22 @@ class AdminScreen extends StatefulWidget {
 }
 
 class _AdminScreenState extends State<AdminScreen> {
-  final DataServices dataServices = DataServices();
+  Color get primaryColor => context.palette.primary;
+  Color get accentColor => context.palette.accent;
+  Color get backgroundColor => context.palette.background;
+  Color get textColor => context.palette.text;
+  Color get secondaryColor => context.palette.secondaryText;
+  Color get cardColor => context.palette.card;
+  Color get borderColor => context.palette.border;
+  Color get lightAccentColor => context.palette.lightAccent;
+  Color get appBarColor => context.palette.appBar;
+  final ProductServices productServices = ProductServices();
 
   List<Product> products = [];
   bool isLoading = true;
 
   String selectedCategory = 'All';
 
-  static const Color primaryColor = Color(0xFF18181B);
-  static const Color accentColor = Color(0xFF059669);
-  static const Color backgroundColor = Color(0xFFF4F4F5);
-  static const Color textColor = Color(0xFF27272A);
-  static const Color secondaryColor = Color(0xFF71717A);
-  static const Color cardColor = Color(0xFFFFFFFF);
 
   // ==================== FILTERED PRODUCTS ====================
 
@@ -51,7 +57,7 @@ class _AdminScreenState extends State<AdminScreen> {
   // ==================== READ PRODUCTS ====================
 
   Future<void> readProducts() async {
-    final loadedProducts = await dataServices.getProducts();
+    final loadedProducts = await productServices.getProducts();
 
     if (!mounted) return;
 
@@ -84,11 +90,11 @@ class _AdminScreenState extends State<AdminScreen> {
   // ==================== CREATE / UPDATE ====================
 
   Future<void> createProduct(Product newProduct) async {
-    await dataServices.addProduct(newProduct);
+    await productServices.addProduct(newProduct);
   }
 
   Future<void> updateProduct(Product updatedProduct) async {
-    await dataServices.updateProduct(updatedProduct);
+    await productServices.updateProduct(updatedProduct);
   }
 
   // ==================== PRODUCT IMAGE ====================
@@ -102,7 +108,7 @@ class _AdminScreenState extends State<AdminScreen> {
         image,
         fit: fit,
         errorBuilder: (context, error, stackTrace) {
-          return const Icon(
+          return Icon(
             Icons.image_not_supported_outlined,
             color: secondaryColor,
             size: 35,
@@ -115,7 +121,7 @@ class _AdminScreenState extends State<AdminScreen> {
       image,
       fit: fit,
       errorBuilder: (context, error, stackTrace) {
-        return const Icon(
+        return Icon(
           Icons.image_not_supported_outlined,
           color: secondaryColor,
           size: 35,
@@ -158,16 +164,16 @@ class _AdminScreenState extends State<AdminScreen> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFD1FAE5),
+                          color: lightAccentColor,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.feedback_outlined,
                           color: accentColor,
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -223,7 +229,7 @@ class _AdminScreenState extends State<AdminScreen> {
 
                       if (snapshot.connectionState ==
                           ConnectionState.waiting) {
-                        return const Center(
+                        return Center(
                           child: CircularProgressIndicator(
                             color: accentColor,
                           ),
@@ -233,7 +239,7 @@ class _AdminScreenState extends State<AdminScreen> {
                       final feedbacks = snapshot.data?.docs ?? [];
 
                       if (feedbacks.isEmpty) {
-                        return const Center(
+                        return Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -293,7 +299,7 @@ class _AdminScreenState extends State<AdminScreen> {
                               color: backgroundColor,
                               borderRadius: BorderRadius.circular(13),
                               border: Border.all(
-                                color: const Color(0xFFE4E4E7),
+                                color: borderColor,
                               ),
                             ),
                             child: Column(
@@ -304,12 +310,12 @@ class _AdminScreenState extends State<AdminScreen> {
                                     CircleAvatar(
                                       radius: 19,
                                       backgroundColor:
-                                          const Color(0xFFD1FAE5),
+                                          lightAccentColor,
                                       child: Text(
                                         name.isNotEmpty
                                             ? name[0].toUpperCase()
                                             : '?',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: accentColor,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -319,7 +325,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                     Expanded(
                                       child: Text(
                                         name,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           color: textColor,
                                           fontSize: 14,
@@ -328,7 +334,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                     ),
                                     Text(
                                       date,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: secondaryColor,
                                         fontSize: 11,
                                       ),
@@ -338,7 +344,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                 const SizedBox(height: 13),
                                 Text(
                                   feedback,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: textColor,
                                     fontSize: 14,
                                     height: 1.5,
@@ -372,6 +378,10 @@ class _AdminScreenState extends State<AdminScreen> {
     final imageController =
         TextEditingController(text: product?.image ?? '');
 
+    final stockController = TextEditingController(
+      text: product?.stock?.toString() ?? '',
+    );
+
     String category = product?.category ?? 'Food';
 
     final formKey = GlobalKey<FormState>();
@@ -391,7 +401,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 ),
                 title: Text(
                   product == null ? 'Add Product' : 'Edit Product',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: primaryColor,
                     fontWeight: FontWeight.bold,
                     fontSize: 21,
@@ -400,13 +410,18 @@ class _AdminScreenState extends State<AdminScreen> {
                 content: SizedBox(
                   width: 400,
                   child: SingleChildScrollView(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.of(dialogContext)
+                          .viewInsets
+                          .bottom,
+                    ),
                     child: Form(
                       key: formKey,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Product Image',
                             style: TextStyle(
                               color: textColor,
@@ -423,7 +438,7 @@ class _AdminScreenState extends State<AdminScreen> {
                               color: backgroundColor,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: const Color(0xFFE4E4E7),
+                                color: borderColor,
                               ),
                             ),
                             clipBehavior: Clip.antiAlias,
@@ -433,7 +448,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                 final imagePath = value.text.trim();
 
                                 if (imagePath.isEmpty) {
-                                  return const Column(
+                                  return Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Icon(
@@ -555,6 +570,43 @@ class _AdminScreenState extends State<AdminScreen> {
 
                           const SizedBox(height: 14),
 
+                          TextFormField(
+                            controller: stockController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: 'Stock Quantity',
+                              hintText: 'e.g. 20',
+                              helperText: product == null
+                                  ? 'How many are available to sell'
+                                  : 'Leave empty if stock is not tracked yet',
+                              prefixIcon: const Icon(
+                                Icons.inventory_2_outlined,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            validator: (value) {
+                              final text = value?.trim() ?? '';
+
+                              if (text.isEmpty) {
+                                return product == null
+                                    ? 'Enter stock quantity'
+                                    : null;
+                              }
+
+                              final stock = int.tryParse(text);
+
+                              if (stock == null || stock < 0) {
+                                return 'Enter a whole number, 0 or more';
+                              }
+
+                              return null;
+                            },
+                          ),
+
+                          const SizedBox(height: 14),
+
                           DropdownButtonFormField<String>(
                             value: category,
                             decoration: InputDecoration(
@@ -603,7 +655,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     onPressed: () {
                       Navigator.pop(dialogContext, false);
                     },
-                    child: const Text(
+                    child: Text(
                       'Cancel',
                       style: TextStyle(color: secondaryColor),
                     ),
@@ -641,12 +693,15 @@ class _AdminScreenState extends State<AdminScreen> {
         final productId = product?.id ??
             DateTime.now().millisecondsSinceEpoch.toString();
 
+        final stockText = stockController.text.trim();
+
         final updatedProduct = Product(
           id: productId,
           name: nameController.text.trim(),
           price: priceController.text.trim(),
           image: imageController.text.trim(),
           category: category,
+          stock: stockText.isEmpty ? null : int.parse(stockText),
         );
 
         if (product == null) {
@@ -681,13 +736,14 @@ class _AdminScreenState extends State<AdminScreen> {
       nameController.dispose();
       priceController.dispose();
       imageController.dispose();
+      stockController.dispose();
     }
   }
 
   // ==================== DELETE ====================
 
   Future<void> removeProduct(String id) async {
-    await dataServices.deleteProduct(id);
+    await productServices.deleteProduct(id);
   }
 
   Future<void> deleteProduct(Product product) async {
@@ -814,7 +870,7 @@ class _AdminScreenState extends State<AdminScreen> {
       backgroundColor: backgroundColor,
 
       appBar: AppBar(
-        backgroundColor: primaryColor,
+        backgroundColor: appBarColor,
         foregroundColor: Colors.white,
         elevation: 0,
         title: const Column(
@@ -837,6 +893,7 @@ class _AdminScreenState extends State<AdminScreen> {
           ],
         ),
         actions: [
+          const ThemeToggleButton(),
           IconButton(
             onPressed: loadProducts,
             icon: const Icon(Icons.refresh),
@@ -852,7 +909,7 @@ class _AdminScreenState extends State<AdminScreen> {
         child: ListView(
           padding: const EdgeInsets.all(18),
           children: [
-            const Text(
+            Text(
               'Welcome, Admin',
               style: TextStyle(
                 fontSize: 25,
@@ -863,7 +920,7 @@ class _AdminScreenState extends State<AdminScreen> {
 
             const SizedBox(height: 5),
 
-            const Text(
+            Text(
               'Manage your campus products and inventory.',
               style: TextStyle(
                 color: secondaryColor,
@@ -938,7 +995,7 @@ class _AdminScreenState extends State<AdminScreen> {
 
             // ==================== QUICK ACTIONS ====================
 
-            const Text(
+            Text(
               'Quick Actions',
               style: TextStyle(
                 fontSize: 19,
@@ -959,13 +1016,13 @@ class _AdminScreenState extends State<AdminScreen> {
                       height: 115,
                       padding: const EdgeInsets.all(13),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFECFDF5),
+                        color: lightAccentColor,
                         borderRadius: BorderRadius.circular(15),
                         border: Border.all(
-                          color: const Color(0xFFA7F3D0),
+                          color: accentColor,
                         ),
                       ),
-                      child: const Column(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -1014,10 +1071,10 @@ class _AdminScreenState extends State<AdminScreen> {
                         color: backgroundColor,
                         borderRadius: BorderRadius.circular(15),
                         border: Border.all(
-                          color: const Color(0xFFD4D4D8),
+                          color: borderColor,
                         ),
                       ),
-                      child: const Column(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -1123,7 +1180,7 @@ class _AdminScreenState extends State<AdminScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Product Management',
                   style: TextStyle(
                     fontSize: 19,
@@ -1133,7 +1190,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 ),
                 Text(
                   '${filteredProducts.length} items',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: secondaryColor,
                   ),
@@ -1184,7 +1241,7 @@ class _AdminScreenState extends State<AdminScreen> {
             // ==================== PRODUCT LIST ====================
 
             if (isLoading)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 80),
                 child: Center(
                   child: CircularProgressIndicator(
@@ -1207,14 +1264,14 @@ class _AdminScreenState extends State<AdminScreen> {
                       selectedCategory == 'All'
                           ? 'No products available'
                           : 'No products in $selectedCategory',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: textColor,
                       ),
                     ),
                     const SizedBox(height: 5),
-                    const Text(
+                    Text(
                       'Add your first campus product.',
                       style: TextStyle(
                         color: secondaryColor,
@@ -1233,7 +1290,7 @@ class _AdminScreenState extends State<AdminScreen> {
                     color: cardColor,
                     borderRadius: BorderRadius.circular(15),
                     border: Border.all(
-                      color: const Color(0xFFE4E4E7),
+                      color: borderColor,
                     ),
                   ),
                   child: Row(
@@ -1259,7 +1316,7 @@ class _AdminScreenState extends State<AdminScreen> {
                               product.name,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
                                 color: textColor,
@@ -1274,13 +1331,13 @@ class _AdminScreenState extends State<AdminScreen> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFD1FAE5),
+                                color: lightAccentColor,
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
                                 product.category,
-                                style: const TextStyle(
-                                  color: Color(0xFF047857),
+                                style: TextStyle(
+                                  color: accentColor,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1291,10 +1348,31 @@ class _AdminScreenState extends State<AdminScreen> {
 
                             Text(
                               product.price,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: accentColor,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
+                              ),
+                            ),
+
+                            const SizedBox(height: 4),
+
+                            Text(
+                              product.stock == null
+                                  ? 'Stock not set'
+                                  : product.isOutOfStock
+                                      ? 'Out of Stock'
+                                      : product.isLowStock
+                                          ? 'Low Stock: ${product.stock} left'
+                                          : 'Stock: ${product.stock}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: product.isOutOfStock
+                                    ? Colors.red
+                                    : product.isLowStock
+                                        ? Colors.orange.shade800
+                                        : secondaryColor,
                               ),
                             ),
                           ],
@@ -1308,7 +1386,7 @@ class _AdminScreenState extends State<AdminScreen> {
                             onPressed: () {
                               showProductDialog(product: product);
                             },
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.edit_outlined,
                               color: primaryColor,
                             ),

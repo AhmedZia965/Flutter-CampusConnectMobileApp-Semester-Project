@@ -5,13 +5,25 @@ class Product {
   final String image;
   final String category;
 
+  /// Available stock quantity set by the admin.
+  ///
+  /// Null means stock has not been set for this product yet (products that
+  /// existed before inventory management). Those products stay available
+  /// until the admin sets a quantity, so nothing suddenly goes out of stock.
+  final int? stock;
+
   Product({
     required this.id,
     required this.name,
     required this.price,
     required this.image,
     required this.category,
+    this.stock,
   });
+
+  bool get isOutOfStock => stock != null && stock! <= 0;
+
+  bool get isLowStock => stock != null && stock! > 0 && stock! <= 5;
 
   // Convert Product object into a Map for Firestore.
   Map<String, dynamic> toMap() {
@@ -20,6 +32,7 @@ class Product {
       'price': price,
       'image': image,
       'category': category,
+      if (stock != null) 'stock': stock,
     };
   }
 
@@ -34,6 +47,7 @@ class Product {
       price: map['price'] ?? '',
       image: map['image'] ?? '',
       category: map['category'] ?? '',
+      stock: (map['stock'] as num?)?.toInt(),
     );
   }
 }
