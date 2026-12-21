@@ -559,13 +559,45 @@ class AppTheme {
       datePickerTheme: DatePickerThemeData(
         backgroundColor: palette.card,
         surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: palette.border),
+        ),
         headerBackgroundColor: palette.appBar,
         headerForegroundColor: Colors.white,
+        dividerColor: palette.border,
         dayStyle: TextStyle(color: palette.text),
         weekdayStyle: TextStyle(color: palette.secondaryText),
         yearStyle: TextStyle(color: palette.text),
+        dayForegroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? palette.onAccent
+              : palette.text,
+        ),
+        dayBackgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? palette.accent
+              : Colors.transparent,
+        ),
+        yearForegroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? palette.onAccent
+              : palette.text,
+        ),
+        yearBackgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? palette.accent
+              : Colors.transparent,
+        ),
         todayForegroundColor: WidgetStatePropertyAll(palette.accentText),
         todayBorder: BorderSide(color: palette.accent),
+        cancelButtonStyle: TextButton.styleFrom(
+          foregroundColor: palette.accentText,
+        ),
+        confirmButtonStyle: TextButton.styleFrom(
+          backgroundColor: palette.accent,
+          foregroundColor: palette.onAccent,
+        ),
       ),
       timePickerTheme: TimePickerThemeData(
         backgroundColor: palette.card,

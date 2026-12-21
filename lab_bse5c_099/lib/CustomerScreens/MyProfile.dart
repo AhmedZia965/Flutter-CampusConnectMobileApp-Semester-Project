@@ -41,6 +41,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   final UserServices userServices = UserServices();
 
   final _formKey = GlobalKey<FormState>();
+  final GlobalKey<FormFieldState<String>> _dobKey =
+      GlobalKey<FormFieldState<String>>();
 
   late TextEditingController nameController;
   late TextEditingController dobController;
@@ -102,6 +104,21 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     nameController.dispose();
     dobController.dispose();
     super.dispose();
+  }
+
+  // DATE OF BIRTH CALENDAR PICKER
+  Future<void> pickDateOfBirth() async {
+    FocusScope.of(context).unfocus();
+    final picked = await AppValidators.pickDateOfBirth(
+      context,
+      currentValue: dobController.text,
+    );
+    if (picked == null || !mounted) return;
+    final formatted = AppValidators.formatDateOfBirth(picked);
+    dobController.text = formatted;
+    // Mark the field as interacted with so live validation
+    // re-runs and any error clears immediately.
+    _dobKey.currentState?.didChange(formatted);
   }
 
   // UPDATE PROFILE IN FIRESTORE
@@ -907,26 +924,32 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       fieldLabel('Date of Birth'),
 
                       TextFormField(
+                        key: _dobKey,
                         controller: dobController,
-                        readOnly: !isDobEditing,
-                        keyboardType: TextInputType.datetime,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.birthday],
-                        inputFormatters: AppValidators.dobOnly,
-                        maxLength: 10,
+                        // Always read-only: the date is chosen from
+                        // the calendar, never typed, so no keyboard.
+                        readOnly: true,
+                        onTap: isDobEditing ? pickDateOfBirth : null,
                         style: TextStyle(color: context.palette.text),
                         decoration: inputDecoration(
                           Icons.calendar_month_outlined,
-                          hint: 'DD/MM/YYYY',
+                          hint: 'Select date of birth',
                           suffixIcon: editButton(
                             isEditing: isDobEditing,
                             onPressed: () {
-                              setState(() {
-                                isDobEditing = !isDobEditing;
-                              });
+                              if (isDobEditing) {
+                                setState(() {
+                                  isDobEditing = false;
+                                });
+                              } else {
+                                setState(() {
+                                  isDobEditing = true;
+                                });
+                                pickDateOfBirth();
+                              }
                             },
                           ),
-                        ).copyWith(counterText: ''),
+                        ),
                         validator: AppValidators.dateOfBirth,
                       ),
                     ],

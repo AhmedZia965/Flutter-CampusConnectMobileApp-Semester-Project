@@ -39,6 +39,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
   final GlobalKey<FormFieldState<String>> _confirmPasswordKey =
       GlobalKey<FormFieldState<String>>();
+  final GlobalKey<FormFieldState<String>> _dobKey =
+      GlobalKey<FormFieldState<String>>();
 
   final UserServices userServices = UserServices();
 
@@ -154,6 +156,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
         ),
       ),
     );
+  }
+
+  // DATE OF BIRTH CALENDAR PICKER
+  Future<void> pickDateOfBirth() async {
+    FocusScope.of(context).unfocus();
+    final picked = await AppValidators.pickDateOfBirth(
+      context,
+      currentValue: dobController.text,
+    );
+    if (picked == null || !mounted) return;
+    final formatted = AppValidators.formatDateOfBirth(picked);
+    dobController.text = formatted;
+    // Mark the field as interacted with so live validation
+    // re-runs and any error clears immediately.
+    _dobKey.currentState?.didChange(formatted);
   }
 
   Future<void> createAccount() async {
@@ -364,18 +381,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     const SizedBox(height: 16),
 
-                    // DATE OF BIRTH
+                    // DATE OF BIRTH (calendar picker, no typing)
                     TextFormField(
+                      key: _dobKey,
                       controller: dobController,
-                      keyboardType: TextInputType.datetime,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.birthday],
-                      inputFormatters: AppValidators.dobOnly,
-                      maxLength: 10,
+                      readOnly: true,
+                      onTap: pickDateOfBirth,
+                      style: TextStyle(color: textColor, fontSize: 14),
                       decoration: inputDecoration(
-                        'Date of Birth (DD/MM/YYYY)',
+                        'Select Date of Birth',
                         Icons.calendar_month_outlined,
-                      ).copyWith(counterText: ''),
+                      ).copyWith(
+                        suffixIcon: Icon(
+                          Icons.arrow_drop_down,
+                          color: accentTextColor,
+                        ),
+                      ),
                       validator: AppValidators.dateOfBirth,
                     ),
 

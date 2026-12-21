@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart';
+import 'package:flutter/material.dart';
 
 /// Shared, strong form validators used by every input in the app.
 ///
@@ -26,11 +26,6 @@ class AppValidators {
   /// Phone characters: digits, +, spaces and dashes.
   static final List<TextInputFormatter> phoneOnly = [
     FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s\-]')),
-  ];
-
-  /// Date of birth characters: digits and slashes.
-  static final List<TextInputFormatter> dobOnly = [
-    FilteringTextInputFormatter.allow(RegExp(r'[0-9/]')),
   ];
 
   /// No whitespace at all (email addresses).
@@ -137,11 +132,11 @@ class AppValidators {
   static String? dateOfBirth(String? value) {
     final dob = value?.trim() ?? '';
     if (dob.isEmpty) {
-      return 'Please enter your date of birth.';
+      return 'Please select your date of birth.';
     }
     final match = RegExp(r'^(\d{2})/(\d{2})/(\d{4})$').firstMatch(dob);
     if (match == null) {
-      return 'Use DD/MM/YYYY format.';
+      return 'Please select a valid date of birth.';
     }
     final day = int.parse(match.group(1)!);
     final month = int.parse(match.group(2)!);
@@ -165,6 +160,62 @@ class AppValidators {
       return 'Please enter a valid date of birth.';
     }
     return null;
+  }
+
+  /// Parses a stored DD/MM/YYYY date of birth, or null when the
+  /// stored value is empty/not a real calendar date.
+  static DateTime? parseDateOfBirth(String? value) {
+    final dob = value?.trim() ?? '';
+    final match = RegExp(r'^(\d{2})/(\d{2})/(\d{4})$').firstMatch(dob);
+    if (match == null) return null;
+    final day = int.parse(match.group(1)!);
+    final month = int.parse(match.group(2)!);
+    final year = int.parse(match.group(3)!);
+    final date = DateTime(year, month, day);
+    if (date.year != year || date.month != month || date.day != day) {
+      return null;
+    }
+    return date;
+  }
+
+  /// Formats a picked date in the stored DD/MM/YYYY format, exactly
+  /// as signup/profile/Firestore have always saved it.
+  static String formatDateOfBirth(DateTime date) {
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final year = date.year.toString().padLeft(4, '0');
+    return '$day/$month/$year';
+  }
+
+  /// Calendar date-of-birth picker (no typing): opens on the current
+  /// value when valid, otherwise about 18 years ago; future dates and
+  /// ages over 120 cannot be selected. Returns null when cancelled.
+  /// The dialog follows the app theme (see DatePickerThemeData in
+  /// AppTheme) in both light and dark mode.
+  static Future<DateTime?> pickDateOfBirth(
+    BuildContext context, {
+    String? currentValue,
+  }) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final firstDate = DateTime(now.year - 120, now.month, now.day);
+    final existing = parseDateOfBirth(currentValue);
+    var initialDate = DateTime(now.year - 18, now.month, now.day);
+    if (existing != null &&
+        !existing.isBefore(firstDate) &&
+        !existing.isAfter(today)) {
+      initialDate = existing;
+    }
+    return showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: today,
+      helpText: 'Select date of birth',
+      cancelText: 'Cancel',
+      confirmText: 'Select',
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
+    );
   }
 
   /// Semester dropdown: required, 1-8.
