@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../Models/CampusNews.dart';
 
@@ -29,6 +30,10 @@ class CampusNewsServices {
           .toList();
 
       return news;
+    }).handleError((Object error, StackTrace stackTrace) {
+      debugPrint('Campus news stream failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      throw error;
     });
   }
 

@@ -118,7 +118,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return;
     }
 
-    if (!_formKey.currentState!.validate()) {
+    if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
 
@@ -146,6 +146,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       isPlacingOrder = true;
     });
 
+    var orderPlaced = false;
     try {
       // GET CUSTOMER DETAILS
 
@@ -185,9 +186,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         paymentMethod: selectedPaymentMethod,
       );
 
+      if (orderItems.any(
+        (item) =>
+            item.productId.isEmpty ||
+            item.productName.trim().isEmpty ||
+            getPrice(item.price) <= 0,
+      )) {
+        throw Exception('Cart contains an invalid item.');
+      }
+
       // SAVE ORDER TO FIRESTORE
 
       await orderServices.createOrderWithStock(order);
+      orderPlaced = true;
 
       if (!mounted) return;
 
@@ -300,7 +311,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
       );
     } catch (error) {
+      debugPrint('Caught error in Checkout.dart: $error');
       if (!mounted) return;
+
+      if (orderPlaced) {
+        // Order already committed; never tell the user to retry.
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const HomeScreen(),
+          ),
+          (route) => false,
+        );
+        return;
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

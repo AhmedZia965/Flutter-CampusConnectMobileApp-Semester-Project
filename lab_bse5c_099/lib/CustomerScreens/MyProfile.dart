@@ -78,9 +78,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       text: widget.userData.dob,
     );
 
-    selectedSemester = widget.userData.semester.isEmpty
-        ? '1'
-        : widget.userData.semester;
+    // Unknown stored values would crash the dropdown; clamp to 1-8.
+    selectedSemester =
+        const ['1', '2', '3', '4', '5', '6', '7', '8']
+                .contains(widget.userData.semester.trim())
+            ? widget.userData.semester.trim()
+            : '1';
 
     originalName = nameController.text.trim();
     originalDob = dobController.text.trim();
@@ -123,7 +126,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
 
   // UPDATE PROFILE IN FIRESTORE
   Future<void> saveProfile() async {
-    if (!_formKey.currentState!.validate()) {
+    if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
 
@@ -165,6 +168,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         ),
       );
     } catch (error) {
+      debugPrint('Caught error in MyProfile.dart: $error');
       if (!mounted) return;
 
       setState(() {
@@ -308,7 +312,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                       newPasswordController.text,
                     ),
                     onFieldSubmitted: (String value) {
-                      if (passwordFormKey.currentState!.validate()) {
+                      if ((passwordFormKey.currentState?.validate() ?? false)) {
                         Navigator.pop(dialogContext, true);
                       }
                     },
@@ -331,7 +335,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
             ElevatedButton(
               onPressed: () {
                 // Stay in the dialog showing live errors until valid.
-                if (passwordFormKey.currentState!.validate()) {
+                if ((passwordFormKey.currentState?.validate() ?? false)) {
                   Navigator.pop(dialogContext, true);
                 }
               },
@@ -407,6 +411,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         ),
       );
     } catch (error) {
+      debugPrint('Caught error in MyProfile.dart: $error');
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -467,6 +472,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
           (route) => false,
         );
       } catch (error) {
+        debugPrint('Caught error in MyProfile.dart: $error');
         if (!mounted) return;
 
         ScaffoldMessenger.of(context).showSnackBar(

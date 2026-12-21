@@ -57,7 +57,12 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
       loadOrders();
     });
 
-    await ordersFuture;
+    try {
+      await ordersFuture;
+    } catch (error, stackTrace) {
+      debugPrint('Orders refresh failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   String formatDate(DateTime date) {

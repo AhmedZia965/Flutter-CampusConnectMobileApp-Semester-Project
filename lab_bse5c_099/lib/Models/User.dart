@@ -34,11 +34,11 @@ class User {
   ) {
     return User(
       uid: uid,
-      name: map['name'] ?? '',
-      email: map['email'] ?? '',
-      phone: map['phone'] ?? '',
-      dob: map['dob'] ?? '',
-      semester: map['semester'] ?? '',
+      name: map['name']?.toString() ?? '',
+      email: map['email']?.toString() ?? '',
+      phone: map['phone']?.toString() ?? '',
+      dob: map['dob']?.toString() ?? '',
+      semester: map['semester']?.toString() ?? '',
     );
   }
 }

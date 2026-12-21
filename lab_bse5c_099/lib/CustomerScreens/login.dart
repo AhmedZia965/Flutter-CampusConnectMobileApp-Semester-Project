@@ -110,7 +110,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> login() async {
-    if (!_formKey.currentState!.validate()) {
+    if (isLoading) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
 
@@ -126,7 +127,11 @@ class _LoginScreenState extends State<LoginScreen> {
         password: passwordController.text,
       );
 
-      String userId = userCredential.user!.uid;
+      final signedInUser = userCredential.user;
+      if (signedInUser == null) {
+        throw FirebaseAuthException(code: 'user-not-found');
+      }
+      String userId = signedInUser.uid;
 
       User? userData = await userServices.getUser(userId);
 
@@ -142,6 +147,13 @@ class _LoginScreenState extends State<LoginScreen> {
           (route) => false,
         );
       } else {
+        // Don't leave a profile-less session signed in.
+        try {
+          await FirebaseAuth.instance.signOut();
+        } catch (error) {
+          debugPrint('Sign out after missing profile failed: $error');
+        }
+        if (!mounted) return;
         setState(() {
           isSuccess = false;
           message = 'Account found, but user profile was not found.';
@@ -166,6 +178,11 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       });
     } on FirebaseException {
+      try {
+        await FirebaseAuth.instance.signOut();
+      } catch (error) {
+        debugPrint('Sign out after profile failure failed: $error');
+      }
       if (!mounted) return;
 
       setState(() {
@@ -173,6 +190,7 @@ class _LoginScreenState extends State<LoginScreen> {
         message = 'Unable to retrieve your profile from the database.';
       });
     } catch (e) {
+      debugPrint('Caught error in login.dart: $e');
       if (!mounted) return;
 
       setState(() {

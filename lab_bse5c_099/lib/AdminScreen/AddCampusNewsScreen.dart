@@ -142,6 +142,7 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
         ),
       );
     } catch (error) {
+      debugPrint('Caught error in AddCampusNewsScreen.dart: $error');
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -213,7 +214,7 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
     });
 
     try {
-      await newsServices.deleteNews(news.id!);
+      await newsServices.deleteNews(news.id ?? '');
 
       if (!mounted) return;
 
@@ -227,6 +228,7 @@ class _AddCampusNewsScreenState extends State<AddCampusNewsScreen> {
         ),
       );
     } catch (error) {
+      debugPrint('Caught error in AddCampusNewsScreen.dart: $error');
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(

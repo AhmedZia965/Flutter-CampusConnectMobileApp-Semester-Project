@@ -43,24 +43,37 @@ class Orders {
     Map<String, dynamic> map, {
     String? id,
   }) {
+    // Bad/legacy documents degrade to safe defaults instead of
+    // crashing the whole orders list.
+    final rawItems = map['items'];
+    final rawTotal = map['totalAmount'];
     return Orders(
       id: id,
-      userId: map['userId'] ?? '',
-      customerName: map['customerName'] ?? '',
-      roomNumber: map['roomNumber'] ?? '',
-      items: (map['items'] as List<dynamic>? ?? [])
-          .map(
-            (item) => OrderItem.fromMap(
-              Map<String, dynamic>.from(item),
-            ),
-          )
-          .toList(),
-      totalAmount: (map['totalAmount'] as num?)?.toInt() ?? 0,
+      userId: map['userId']?.toString() ?? '',
+      customerName: map['customerName']?.toString() ?? '',
+      roomNumber: map['roomNumber']?.toString() ?? '',
+      items: rawItems is List
+          ? rawItems
+              .whereType<Map>()
+              .map(
+                (item) => OrderItem.fromMap(
+                  item.map(
+                    (key, value) =>
+                        MapEntry(key.toString(), value),
+                  ),
+                ),
+              )
+              .toList()
+          : <OrderItem>[],
+      totalAmount: rawTotal is num
+          ? rawTotal.toInt()
+          : int.tryParse(rawTotal?.toString() ?? '') ?? 0,
       orderDate: map['orderDate'] is Timestamp
           ? map['orderDate'] as Timestamp
           : Timestamp.now(),
-      status: map['status'] ?? 'Pending',
-      paymentMethod: map['paymentMethod'] ?? 'Cash on Delivery',
+      status: map['status']?.toString() ?? 'Pending',
+      paymentMethod:
+          map['paymentMethod']?.toString() ?? 'Cash on Delivery',
     );
   }
 }
@@ -92,11 +105,14 @@ class OrderItem {
 
   // Convert Firestore Map into an OrderItem.
   factory OrderItem.fromMap(Map<String, dynamic> map) {
+    final rawQuantity = map['quantity'];
     return OrderItem(
-      productId: map['productId'] ?? '',
-      productName: map['productName'] ?? '',
-      price: map['price'] ?? '0',
-      quantity: (map['quantity'] as num?)?.toInt() ?? 0,
+      productId: map['productId']?.toString() ?? '',
+      productName: map['productName']?.toString() ?? '',
+      price: map['price']?.toString() ?? '0',
+      quantity: rawQuantity is num
+          ? rawQuantity.toInt()
+          : int.tryParse(rawQuantity?.toString() ?? '') ?? 0,
     );
   }
 }

@@ -103,6 +103,11 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         notifiedAlertCount =
             alerts.where((alert) => alert.isNotified).length;
       });
+    }, onError: (Object error, StackTrace stackTrace) {
+      // Badge/alerts simply stay as they are if the stream fails
+      // (offline, rules); Home itself must keep working.
+      debugPrint('Stock alerts stream failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
     });
   }
 
@@ -123,6 +128,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         isLoadingProducts = false;
       });
     } catch (error) {
+      debugPrint('Caught error in HomeScreen.dart: $error');
       if (!mounted) return;
 
       setState(() {
@@ -155,22 +161,30 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
 
   // Start with no category selected.
   Future<void> loadCategoryPreference() async {
-    final prefs = await SharedPreferences.getInstance();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('selectedCategory');
+    } catch (error, stackTrace) {
+      debugPrint('Category preference load failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
 
     if (!mounted) return;
 
     setState(() {
       selectedCategory = '';
     });
-
-    await prefs.remove('selectedCategory');
   }
 
   // Save selected category.
   Future<void> saveCategoryPreference(String category) async {
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setString('selectedCategory', category);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('selectedCategory', category);
+    } catch (error, stackTrace) {
+      debugPrint('Category preference save failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   // Search and category filtering.
@@ -191,7 +205,6 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
     }).toList();
   }
 
-  @override
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -283,6 +296,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
         ),
       );
     } catch (error) {
+      debugPrint('Caught error in HomeScreen.dart: $error');
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(

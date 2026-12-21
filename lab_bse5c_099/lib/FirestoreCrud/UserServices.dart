@@ -24,11 +24,9 @@ class UserServices {
         .doc(uid)
         .get();
 
-    if (document.exists) {
-      return User.fromMap(
-        document.id,
-        document.data() as Map<String, dynamic>,
-      );
+    final data = document.data();
+    if (document.exists && data is Map<String, dynamic>) {
+      return User.fromMap(document.id, data);
     }
 
     return null;
@@ -47,8 +45,8 @@ class UserServices {
       return false;
     }
 
-    final data = document.data() as Map<String, dynamic>?;
-    return data?['role'] == 'admin';
+    final data = document.data();
+    return data is Map<String, dynamic> && data['role'] == 'admin';
   }
 
   // UPDATE USER
@@ -73,18 +71,36 @@ class LastScreen {
   static final RouteObserver<PageRoute<dynamic>> routeObserver =
       RouteObserver<PageRoute<dynamic>>();
 
+  // These never throw: remembering the last screen is a nicety, and
+  // callers fire save() without awaiting it.
   static Future<void> save(String screen) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, screen);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key, screen);
+    } catch (error, stackTrace) {
+      debugPrint('LastScreen save failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   static Future<String?> read() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_key);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString(_key);
+    } catch (error, stackTrace) {
+      debugPrint('LastScreen read failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      return null;
+    }
   }
 
   static Future<void> clear() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_key);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_key);
+    } catch (error, stackTrace) {
+      debugPrint('LastScreen clear failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 }

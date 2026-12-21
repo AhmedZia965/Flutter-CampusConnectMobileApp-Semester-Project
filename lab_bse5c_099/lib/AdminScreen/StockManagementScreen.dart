@@ -76,6 +76,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
         ),
       );
     } catch (error) {
+      debugPrint('Caught error in StockManagementScreen.dart: $error');
       if (!mounted) return;
 
       setState(() {
@@ -153,7 +154,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                       inputFormatters: AppValidators.digitsOnly,
                       maxLength: 6,
                       onFieldSubmitted: (String value) {
-                        if (formKey.currentState!.validate()) {
+                        if ((formKey.currentState?.validate() ?? false)) {
                           Navigator.pop(dialogContext, true);
                         }
                       },
@@ -206,7 +207,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                   ),
                 ),
                 onPressed: () {
-                  if (!formKey.currentState!.validate()) return;
+                  if (!(formKey.currentState?.validate() ?? false)) return;
 
                   Navigator.pop(dialogContext, true);
                 },
@@ -218,7 +219,10 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
       );
 
       if (result == true) {
-        await updateStock(product, int.parse(stockController.text.trim()));
+        await updateStock(
+                        product,
+                        int.tryParse(stockController.text.trim()) ?? 0,
+                      );
       }
     } finally {
       stockController.dispose();

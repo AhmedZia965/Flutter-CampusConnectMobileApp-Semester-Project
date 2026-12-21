@@ -41,13 +41,17 @@ class Product {
     String id,
     Map<String, dynamic> map,
   ) {
+    // Malformed/legacy field types must never crash a product list.
+    final rawStock = map['stock'];
     return Product(
       id: id,
-      name: map['name'] ?? '',
-      price: map['price'] ?? '',
-      image: map['image'] ?? '',
-      category: map['category'] ?? '',
-      stock: (map['stock'] as num?)?.toInt(),
+      name: map['name']?.toString() ?? '',
+      price: map['price']?.toString() ?? '',
+      image: map['image']?.toString() ?? '',
+      category: map['category']?.toString() ?? '',
+      stock: rawStock is num
+          ? rawStock.toInt()
+          : int.tryParse(rawStock?.toString() ?? ''),
     );
   }
 }

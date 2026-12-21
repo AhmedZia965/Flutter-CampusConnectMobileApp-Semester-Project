@@ -43,7 +43,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
   Future<void> adminLogin() async {
     if (isLoading) return;
-    if (!_formKey.currentState!.validate()) {
+    if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
 
@@ -58,7 +58,11 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
         password: passwordController.text,
       );
 
-      String uid = userCredential.user!.uid;
+      final signedInUser = userCredential.user;
+      if (signedInUser == null) {
+        throw FirebaseAuthException(code: 'user-not-found');
+      }
+      String uid = signedInUser.uid;
 
       DocumentSnapshot adminDoc = await FirebaseFirestore.instance
           .collection('admins')
@@ -67,7 +71,10 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
       debugPrint('ADMIN DOCUMENT EXISTS: ${adminDoc.exists}');
 
-      if (adminDoc.exists && adminDoc.get('role') == 'admin') {
+      final adminData = adminDoc.data();
+      if (adminDoc.exists &&
+          adminData is Map<String, dynamic> &&
+          adminData['role'] == 'admin') {
         debugPrint('ADMIN LOGIN SUCCESSFUL');
 
         if (!mounted) return;

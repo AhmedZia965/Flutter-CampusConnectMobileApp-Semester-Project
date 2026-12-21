@@ -55,7 +55,7 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
     if (alert.id == null) return;
 
     try {
-      await stockAlertServices.deleteAlert(alert.id!);
+      await stockAlertServices.deleteAlert(alert.id ?? '');
 
       if (!mounted) return;
 
@@ -63,6 +63,7 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
         SnackBar(content: Text(message)),
       );
     } catch (error) {
+      debugPrint('Caught error in StockAlertsScreen.dart: $error');
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -121,6 +122,7 @@ class _StockAlertsScreenState extends State<StockAlertsScreen> {
         SnackBar(content: Text('${product.name} added to cart.')),
       );
     } catch (error) {
+      debugPrint('Caught error in StockAlertsScreen.dart: $error');
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(

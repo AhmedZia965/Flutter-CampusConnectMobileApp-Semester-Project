@@ -47,11 +47,11 @@ class StockAlert {
   }) {
     return StockAlert(
       id: id,
-      userId: map['userId'] ?? '',
-      userEmail: map['userEmail'] ?? '',
-      productId: map['productId'] ?? '',
-      productName: map['productName'] ?? '',
-      status: map['status'] ?? 'waiting',
+      userId: map['userId']?.toString() ?? '',
+      userEmail: map['userEmail']?.toString() ?? '',
+      productId: map['productId']?.toString() ?? '',
+      productName: map['productName']?.toString() ?? '',
+      status: map['status']?.toString() ?? 'waiting',
       createdAt: map['createdAt'] is Timestamp
           ? map['createdAt'] as Timestamp
           : null,

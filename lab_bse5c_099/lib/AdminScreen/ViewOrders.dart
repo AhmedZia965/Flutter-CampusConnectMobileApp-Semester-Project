@@ -72,6 +72,7 @@ class _ViewOrdersState extends State<ViewOrders> {
         isLoading = false;
       });
     } catch (e) {
+      debugPrint('Caught error in ViewOrders.dart: $e');
       if (!mounted) return;
 
       setState(() {
@@ -150,6 +151,7 @@ class _ViewOrdersState extends State<ViewOrders> {
         ),
       );
     } catch (e) {
+      debugPrint('Caught error in ViewOrders.dart: $e');
       if (!mounted) return;
 
       setState(() {
@@ -595,11 +597,10 @@ class _ViewOrdersState extends State<ViewOrders> {
                           );
                           return;
                         }
-                        if (newStatus != order.status) {
-                          updateStatus(
-                            order.id!,
-                            newStatus,
-                          );
+                        final orderId = order.id;
+                        if (orderId != null &&
+                            newStatus != order.status) {
+                          updateStatus(orderId, newStatus);
                         }
                       },
               ),

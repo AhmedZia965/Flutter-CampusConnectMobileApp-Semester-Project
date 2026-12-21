@@ -76,14 +76,25 @@ class _SplashScreenState extends State<SplashScreen>
   /// customer HomeScreen. The splash stays up for its usual
   /// 3 seconds while the session check runs alongside it.
   Future<void> restoreSession() async {
-    final results = await Future.wait<dynamic>([
-      Future<void>.delayed(const Duration(seconds: 3)),
-      FirebaseAuth.instance.authStateChanges().first,
-    ]);
+    User? user;
+    try {
+      final results = await Future.wait<dynamic>([
+        Future<void>.delayed(const Duration(seconds: 3)),
+        FirebaseAuth.instance
+            .authStateChanges()
+            .first
+            .timeout(const Duration(seconds: 8)),
+      ]);
+      user = results[1] is User ? results[1] as User : null;
+    } catch (error, stackTrace) {
+      // Auth/session restore failing (offline, Firebase not ready)
+      // must land on the landing screen, not hang or crash splash.
+      debugPrint('Session restore failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      user = null;
+    }
 
     if (!mounted) return;
-
-    final user = results[1] as User?;
 
     if (user == null) {
       Navigator.pushReplacement(
@@ -100,7 +111,9 @@ class _SplashScreenState extends State<SplashScreen>
       isAdmin = await UserServices()
           .isAdmin(user.uid)
           .timeout(const Duration(seconds: 5));
-    } catch (_) {
+    } catch (error, stackTrace) {
+      debugPrint('Admin check failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
       // Transient Firestore failure: do not strand the user on the
       // splash and do not sign them out. Fall back to the customer
       // home, which is where a signed-in session landed before.
@@ -177,7 +190,9 @@ class _SplashScreenState extends State<SplashScreen>
         profileData = await UserServices()
             .getUser(user.uid)
             .timeout(const Duration(seconds: 5));
-      } catch (_) {
+      } catch (error, stackTrace) {
+        debugPrint('Profile restore failed: $error');
+        debugPrintStack(stackTrace: stackTrace);
         profileData = null;
       }
 

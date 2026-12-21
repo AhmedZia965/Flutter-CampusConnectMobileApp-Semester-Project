@@ -15,21 +15,36 @@ class ThemeController {
 
   /// Restore the saved choice when the app starts.
   static Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_preferenceKey);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_preferenceKey);
 
-    themeMode.value =
-        saved == 'dark' ? ThemeMode.dark : ThemeMode.light;
+      themeMode.value =
+          saved == 'dark' ? ThemeMode.dark : ThemeMode.light;
+    } catch (error, stackTrace) {
+      // A broken preference store must never stop the app opening;
+      // fall back to the default light theme for this session.
+      debugPrint('Theme load failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      themeMode.value = ThemeMode.light;
+    }
   }
 
   static Future<void> toggle() async {
     themeMode.value = isDark ? ThemeMode.light : ThemeMode.dark;
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _preferenceKey,
-      isDark ? 'dark' : 'light',
-    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _preferenceKey,
+        isDark ? 'dark' : 'light',
+      );
+    } catch (error, stackTrace) {
+      // The theme still changes for this session even if saving the
+      // choice fails.
+      debugPrint('Theme save failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 }
 

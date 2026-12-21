@@ -69,7 +69,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
       return;
     }
 
-    if (!_formKey.currentState!.validate()) {
+    if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
 
@@ -105,12 +105,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           .doc(user.uid)
           .get();
 
-      final name = (
+      var name = (
         userDocument.data()?['name'] ?? user.displayName ?? ''
       ).toString().trim();
-
       if (name.isEmpty) {
-        throw Exception('User name not found in profile.');
+        name = user.email ?? 'Customer';
       }
 
       await FirebaseFirestore.instance
@@ -122,9 +121,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
         'createdAt': FieldValue.serverTimestamp(),
       });
 
-      feedbackController.clear();
-
       if (!mounted) return;
+
+      feedbackController.clear();
 
       setState(() {
         isSubmitting = false;
@@ -137,6 +136,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
         ),
       );
     } catch (e) {
+      debugPrint('Caught error in HelpSupport.dart: $e');
       if (!mounted) return;
 
       setState(() {

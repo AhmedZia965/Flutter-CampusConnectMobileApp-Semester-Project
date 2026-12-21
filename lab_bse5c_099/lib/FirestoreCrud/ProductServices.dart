@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../Models/Product.dart';
 import 'StockAlertServices.dart';
@@ -23,9 +24,10 @@ class ProductServices {
         .get();
 
     return snapshot.docs.map((doc) {
+      final data = doc.data();
       return Product.fromMap(
         doc.id,
-        doc.data() as Map<String, dynamic>,
+        data is Map<String, dynamic> ? data : <String, dynamic>{},
       );
     }).toList();
   }
@@ -41,6 +43,10 @@ class ProductServices {
       return snapshot.docs.map((doc) {
         return Product.fromMap(doc.id, doc.data());
       }).toList();
+    }).handleError((Object error, StackTrace stackTrace) {
+      debugPrint('Product stream failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      throw error;
     });
   }
 
@@ -51,11 +57,9 @@ class ProductServices {
         .doc(id)
         .get();
 
-    if (document.exists) {
-      return Product.fromMap(
-        document.id,
-        document.data() as Map<String, dynamic>,
-      );
+    final data = document.data();
+    if (document.exists && data is Map<String, dynamic>) {
+      return Product.fromMap(document.id, data);
     }
 
     return null;
@@ -70,10 +74,12 @@ class ProductServices {
         .doc(product.id);
 
     final before = await reference.get();
-    final previousStock = before.exists
-        ? ((before.data() as Map<String, dynamic>)['stock'] as num?)
-            ?.toInt()
-        : null;
+    final beforeData = before.data();
+    final rawPreviousStock =
+        beforeData is Map<String, dynamic> ? beforeData['stock'] : null;
+    final previousStock = rawPreviousStock is num
+        ? rawPreviousStock.toInt()
+        : int.tryParse(rawPreviousStock?.toString() ?? '');
 
     await reference.update(product.toMap());
 
@@ -101,10 +107,12 @@ class ProductServices {
         .doc(productId);
 
     final before = await reference.get();
-    final previousStock = before.exists
-        ? ((before.data() as Map<String, dynamic>)['stock'] as num?)
-            ?.toInt()
-        : null;
+    final beforeData = before.data();
+    final rawPreviousStock =
+        beforeData is Map<String, dynamic> ? beforeData['stock'] : null;
+    final previousStock = rawPreviousStock is num
+        ? rawPreviousStock.toInt()
+        : int.tryParse(rawPreviousStock?.toString() ?? '');
 
     await reference.update({'stock': quantity});
 

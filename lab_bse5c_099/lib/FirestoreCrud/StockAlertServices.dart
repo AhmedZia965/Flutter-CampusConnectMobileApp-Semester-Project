@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../Models/StockAlert.dart';
 
@@ -51,6 +52,10 @@ class StockAlertServices {
       });
 
       return alerts;
+    }).handleError((Object error, StackTrace stackTrace) {
+      debugPrint('Stock alert stream failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      throw error;
     });
   }
 

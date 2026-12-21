@@ -43,6 +43,8 @@ class _CRUDScreenState extends State<CRUDScreen> {
               db.add({
                 'name': name.text,
                 'age': age.text,
+              }).catchError((Object error) {
+                debugPrint('Add failed: $error');
               });
             },
             child: const Text('Add'),
@@ -55,22 +57,30 @@ class _CRUDScreenState extends State<CRUDScreen> {
 
               builder: (context, snapshot) {
 
+                if (snapshot.hasError) {
+                  return const Center(
+                    child: Text('Something went wrong. Please try again.'),
+                  );
+                }
+
                 if (!snapshot.hasData) {
-                  return const CircularProgressIndicator();
+                  return const Center(child: CircularProgressIndicator());
                 }
 
                 return ListView(
                   children: snapshot.data!.docs.map((doc) {
 
                     return ListTile(
-                      title: Text(doc['name']),
-                      subtitle: Text(doc['age']),
+                      title: Text(doc.data()['name']?.toString() ?? ''),
+                      subtitle: Text(doc.data()['age']?.toString() ?? ''),
 
                       // UPDATE
                       onTap: () {
                         db.doc(doc.id).update({
                           'name': name.text,
                           'age': age.text,
+                        }).catchError((Object error) {
+                          debugPrint('Update failed: $error');
                         });
                       },
 
@@ -78,7 +88,11 @@ class _CRUDScreenState extends State<CRUDScreen> {
                       trailing: IconButton(
                         icon: const Icon(Icons.delete),
                         onPressed: () {
-                          db.doc(doc.id).delete();
+                          db.doc(doc.id).delete().catchError(
+                            (Object error) {
+                              debugPrint('Delete failed: $error');
+                            },
+                          );
                         },
                       ),
                     );

@@ -107,6 +107,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
 
       await readProducts();
     } catch (error) {
+      debugPrint('Caught error in AdminScreen.dart: $error');
       if (!mounted) return;
 
       setState(() {
@@ -216,7 +217,13 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
       text: product?.stock?.toString() ?? '',
     );
 
-    String category = product?.category ?? 'Food';
+    // A legacy/unknown category would crash the dropdown, so fall
+    // back to a valid selection.
+    String category =
+        const ['Food', 'Stationery', 'Drinks', 'Other']
+                .contains(product?.category)
+            ? product!.category
+            : 'Food';
 
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -547,7 +554,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
                       ),
                     ),
                     onPressed: () {
-                      if (!formKey.currentState!.validate()) return;
+                      if (!(formKey.currentState?.validate() ?? false)) return;
 
                       Navigator.pop(dialogContext, true);
                     },
@@ -575,7 +582,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
           // Quantity is set when adding; editing leaves stock untouched
           // (null omits the field, so Firestore keeps the current value).
           stock: product == null
-              ? int.parse(stockController.text.trim())
+              ? int.tryParse(stockController.text.trim()) ?? 0
               : null,
         );
 
@@ -600,6 +607,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
         );
       }
     } catch (error) {
+      debugPrint('Caught error in AdminScreen.dart: $error');
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -669,6 +677,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
           ),
         );
       } catch (error) {
+        debugPrint('Caught error in AdminScreen.dart: $error');
         if (!mounted) return;
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -727,6 +736,7 @@ class _AdminScreenState extends State<AdminScreen> with RouteAware {
           (route) => false,
         );
       } catch (error) {
+        debugPrint('Caught error in AdminScreen.dart: $error');
         if (!mounted) return;
 
         ScaffoldMessenger.of(context).showSnackBar(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Shared, strong form validators used by every input in the app.
 ///
@@ -138,9 +139,9 @@ class AppValidators {
     if (match == null) {
       return 'Please select a valid date of birth.';
     }
-    final day = int.parse(match.group(1)!);
-    final month = int.parse(match.group(2)!);
-    final year = int.parse(match.group(3)!);
+    final day = int.tryParse(match.group(1) ?? '') ?? 0;
+    final month = int.tryParse(match.group(2) ?? '') ?? 0;
+    final year = int.tryParse(match.group(3) ?? '') ?? 0;
     if (year < 1900) {
       return 'Please enter a valid birth year.';
     }
@@ -168,9 +169,9 @@ class AppValidators {
     final dob = value?.trim() ?? '';
     final match = RegExp(r'^(\d{2})/(\d{2})/(\d{4})$').firstMatch(dob);
     if (match == null) return null;
-    final day = int.parse(match.group(1)!);
-    final month = int.parse(match.group(2)!);
-    final year = int.parse(match.group(3)!);
+    final day = int.tryParse(match.group(1) ?? '') ?? 0;
+    final month = int.tryParse(match.group(2) ?? '') ?? 0;
+    final year = int.tryParse(match.group(3) ?? '') ?? 0;
     final date = DateTime(year, month, day);
     if (date.year != year || date.month != month || date.day != day) {
       return null;
@@ -195,7 +196,7 @@ class AppValidators {
   static Future<DateTime?> pickDateOfBirth(
     BuildContext context, {
     String? currentValue,
-  }) {
+  }) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final firstDate = DateTime(now.year - 120, now.month, now.day);
@@ -206,16 +207,22 @@ class AppValidators {
         !existing.isAfter(today)) {
       initialDate = existing;
     }
-    return showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: firstDate,
-      lastDate: today,
-      helpText: 'Select date of birth',
-      cancelText: 'Cancel',
-      confirmText: 'Select',
-      initialEntryMode: DatePickerEntryMode.calendarOnly,
-    );
+    try {
+      return await showDatePicker(
+        context: context,
+        initialDate: initialDate,
+        firstDate: firstDate,
+        lastDate: today,
+        helpText: 'Select date of birth',
+        cancelText: 'Cancel',
+        confirmText: 'Select',
+        initialEntryMode: DatePickerEntryMode.calendarOnly,
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Date picker failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      return null;
+    }
   }
 
   /// Semester dropdown: required, 1-8.

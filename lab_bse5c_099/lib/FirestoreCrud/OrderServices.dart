@@ -62,7 +62,10 @@ class OrderServices {
         final snapshot = productSnapshots[item.productId];
         if (snapshot == null || !snapshot.exists) continue;
 
-        final stock = (snapshot.data()?['stock'] as num?)?.toInt();
+        final rawStock = snapshot.data()?['stock'];
+        final stock = rawStock is num
+            ? rawStock.toInt()
+            : int.tryParse(rawStock?.toString() ?? '');
         if (stock == null) continue;
 
         if (item.quantity > stock) {
@@ -91,8 +94,9 @@ class OrderServices {
         .get();
 
     return snapshot.docs.map((doc) {
+      final data = doc.data();
       return Orders.fromMap(
-        doc.data() as Map<String, dynamic>,
+        data is Map<String, dynamic> ? data : <String, dynamic>{},
         id: doc.id,
       );
     }).toList();
@@ -106,8 +110,9 @@ class OrderServices {
         .get();
 
     return snapshot.docs.map((doc) {
+      final data = doc.data();
       return Orders.fromMap(
-        doc.data() as Map<String, dynamic>,
+        data is Map<String, dynamic> ? data : <String, dynamic>{},
         id: doc.id,
       );
     }).toList();

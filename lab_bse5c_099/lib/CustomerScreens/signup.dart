@@ -174,9 +174,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Future<void> createAccount() async {
-    if (!_formKey.currentState!.validate()) {
+    if (isLoading) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
+
+    // Snapshot field values before any await, so edits during
+    // loading cannot change what gets saved.
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    final name = nameController.text.trim();
+    final phone = phoneController.text.trim();
+    final dob = dobController.text.trim();
+    final semester = selectedSemester;
 
     setState(() {
       isLoading = true;
@@ -187,25 +197,40 @@ class _SignUpScreenState extends State<SignUpScreen> {
       // Create account in Firebase Authentication.
       UserCredential userCredential =
           await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: emailController.text.trim(),
-        password: passwordController.text,
+        email: email,
+        password: password,
       );
 
-      // Get the user's unique ID.
-      String userId = userCredential.user!.uid;
+      final createdUser = userCredential.user;
+      if (createdUser == null) {
+        throw FirebaseAuthException(code: 'user-not-found');
+      }
 
-      // Create User object.
       User newUser = User(
-        uid: userId,
-        name: nameController.text.trim(),
-        email: emailController.text.trim(),
-        phone: phoneController.text.trim(),
-        dob: dobController.text.trim(),
-        semester: selectedSemester,
+        uid: createdUser.uid,
+        name: name,
+        email: email,
+        phone: phone,
+        dob: dob,
+        semester: semester,
       );
 
-      // Save User object in Firestore.
-      await userServices.createUser(newUser);
+      try {
+        // Save User object in Firestore.
+        await userServices.createUser(newUser);
+      } catch (error) {
+        // Roll back the Auth account so the email is not stuck
+        // registered without a profile.
+        try {
+          await createdUser.delete();
+        } catch (deleteError) {
+          debugPrint('Auth rollback failed: $deleteError');
+          try {
+            await FirebaseAuth.instance.signOut();
+          } catch (_) {}
+        }
+        rethrow;
+      }
 
       if (!mounted) return;
 
@@ -235,6 +260,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         }
       });
     } catch (e) {
+      debugPrint('Caught error in signup.dart: $e');
       if (!mounted) return;
 
       setState(() {
